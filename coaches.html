@@ -21,7 +21,7 @@
         theme: {
           extend: {
             colors: {
-              primary: "#f42559",
+              primary: "#c6f052",
               "background-light": "#fcf8f9",
             },
             fontFamily: {
@@ -57,9 +57,9 @@
         font-variation-settings: "FILL" 1;
       }
       .nav-link.nav-link-active {
-        color: #f42559 !important;
+        color: #c6f052 !important;
         font-weight: 700 !important;
-        border-color: #f42559 !important;
+        border-color: #c6f052 !important;
       }
 
       /* ====================== LUXURY DARK MODE ====================== */
@@ -77,8 +77,8 @@
       /* Toggle button */
     
 
-/* Hallmark v2.0.0 · redesign: all GymHeart screens · theme: Dose (by request) · signature: calm training register */
-/* Critique: high contrast print styling does not fit the everyday member and coach routines. */
+/* Hallmark · GymHeart · theme: Vantage · modern-minimal · shared overrides: vantage.css · v2.0.0 */
+/* Critique: legacy page styles conflict on hover and selected states; vantage.css is the final shared layer. */
 :root{--color-paper:#f7f5ed;--color-paper-2:#f0f3e9;--color-paper-3:#e3eadb;--color-ink:#26322d;--color-ink-2:#3e5047;--color-muted:#65736b;--color-rule:#d5ddd1;--color-accent:#39836a;--color-accent-deep:#2c6d56;--color-accent-soft:#dcece2;--color-accent-ink:#fbfff9;--color-focus:#32765d;--light:#fffdf7;--font-display:"Schibsted Grotesk",Arial,sans-serif;--font-body:"Instrument Sans",Arial,sans-serif;--font-mono:"DM Mono",monospace;--hm-shadow:0 10px 26px rgba(34,55,43,.09)}
 html,body{overflow-x:clip}body{font-family:var(--font-body);background:var(--color-paper);color:var(--color-ink);line-height:1.55}h1,h2,h3,h4{font-family:var(--font-display);font-weight:650;letter-spacing:-.03em;overflow-wrap:break-word;min-width:0}p{line-height:1.6}a,button,input,select,textarea{transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}.bg-background-light{background:var(--color-paper)!important}.bg-white{background:rgba(255,253,247,.82)!important}.bg-primary{background:var(--color-accent)!important;color:var(--color-accent-ink)!important}.text-primary{color:var(--color-accent-deep)!important}.text-\[\#1c0d11\]{color:var(--color-ink)!important}.text-\[\#9c495e\]{color:var(--color-muted)!important}.border-pink-100,.border-\[\#e8ced5\],.border-\[\#f4e7ea\]{border-color:var(--color-rule)!important}.bg-pink-50{background:var(--color-accent-soft)!important}.rounded-xl{border-radius:14px!important}.rounded-lg{border-radius:10px!important}.shadow-sm,.shadow-md,.shadow-lg,.shadow-xl{box-shadow:var(--hm-shadow)!important}.material-symbols-outlined{font-family:"Material Symbols Outlined"!important;font-style:normal!important;font-weight:normal!important;letter-spacing:normal!important;text-transform:none!important;font-feature-settings:"liga";line-height:1}.hero-gradient,.heart-gradient{background:linear-gradient(135deg,#263c33,#3c725b)!important}.hero-gradient h1,.hero-gradient h2,.hero-gradient p,.heart-gradient h1,.heart-gradient h2,.heart-gradient p{color:#fbfff9!important}.hero-gradient .text-primary,.heart-gradient .text-primary{color:#c7e3cb!important}
 button{min-height:42px;border-radius:10px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(35,65,48,.12),0 5px 12px rgba(35,65,48,.08)}button:active{transform:translateY(2px)}input,select,textarea{background:var(--light)!important;border:1px solid var(--color-rule)!important;color:var(--color-ink)!important;border-radius:10px!important;min-height:44px}aside{background:rgba(240,243,233,.96)!important;color:var(--color-ink)}aside [data-section].sidebar-active{background:var(--color-accent-soft)!important;color:var(--color-ink)!important;border-color:var(--color-accent)!important} .section-content table{border-collapse:separate;border-spacing:0}.section-content th{background:var(--color-paper-3);color:var(--color-ink)}.section-content td,.section-content th{border-color:var(--color-rule)!important}.section-content tr:hover{background:rgba(57,131,106,.06)}
@@ -113,6 +113,10 @@ html body header nav a.nav-link:hover,html body header nav a.nav-link:focus,html
   
   
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+      <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="tokens.css" rel="stylesheet" />
+    <link href="base.css" rel="stylesheet" />
+    <link href="vantage.css" rel="stylesheet" />
   </head>
   <body class="bg-background-light text-[#1c0d11] min-h-screen">
     <!-- Top Navigation Bar -->
@@ -354,7 +358,7 @@ html body header nav a.nav-link:hover,html body header nav a.nav-link:focus,html
               </p>
               <div class="flex items-center gap-3">
                 <img
-                  src="https://ui-avatars.com/api/?name=Mai+Anh&background=f42559&color=fff&size=80"
+                  src="https://ui-avatars.com/api/?name=Mai+Anh&background=1b232b&color=c6f052&size=80"
                   class="w-10 h-10 rounded-full"
                 />
                 <div>
@@ -378,7 +382,7 @@ html body header nav a.nav-link:hover,html body header nav a.nav-link:focus,html
               </p>
               <div class="flex items-center gap-3">
                 <img
-                  src="https://ui-avatars.com/api/?name=Tuan+Hung&background=f42559&color=fff&size=80"
+                  src="https://ui-avatars.com/api/?name=Tuan+Hung&background=1b232b&color=c6f052&size=80"
                   class="w-10 h-10 rounded-full"
                 />
                 <div>
@@ -402,7 +406,7 @@ html body header nav a.nav-link:hover,html body header nav a.nav-link:focus,html
               </p>
               <div class="flex items-center gap-3">
                 <img
-                  src="https://ui-avatars.com/api/?name=Huong+Ly&background=f42559&color=fff&size=80"
+                  src="https://ui-avatars.com/api/?name=Huong+Ly&background=1b232b&color=c6f052&size=80"
                   class="w-10 h-10 rounded-full"
                 />
                 <div>
@@ -479,7 +483,7 @@ html body header nav a.nav-link:hover,html body header nav a.nav-link:focus,html
               <div class="bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all">
                 <div class="h-80 overflow-hidden">
                   <img
-                    src="${coach.avatar_url || "https://ui-avatars.com/api/?name=" + encodeURIComponent(coach.full_name) + "&background=f42559&color=fff&size=400"}"
+                    src="${coach.avatar_url || "https://ui-avatars.com/api/?name=" + encodeURIComponent(coach.full_name) + "&background=1b232b&color=c6f052&size=400"}"
                     alt="${coach.full_name}"
                     class="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
                   />

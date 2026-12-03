@@ -9,7 +9,7 @@
  * giống chat-widget.js. Token lấy từ localStorage "gymheart_token".
  */
 (function () {
-  const API_BASE = window.GYMHEART_API_BASE || "http://localhost:8001";
+  const API_BASE = window.GYMHEART_API_BASE || (["localhost", "127.0.0.1", ""].includes(location.hostname) ? "http://localhost:8001" : "https://gymheart-api.onrender.com");
   const MENU_URL = API_BASE + "/nutrition/menu";
   const REQUEST_TIMEOUT_MS = 180000; // agent có thể gọi tool nhiều vòng nên khá lâu
 

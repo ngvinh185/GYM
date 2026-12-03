@@ -1,0 +1,12 @@
+# Only the static frontend goes to Vercel; backend code and secrets stay local.
+backend
+backend_new
+sql
+docs
+.hallmark
+.vscode
+.env
+.env.*
+**/.env
+*.md
+*.zip

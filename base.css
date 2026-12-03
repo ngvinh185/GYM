@@ -1,0 +1,35 @@
+/* Hallmark · GymHeart · shared UI base · Vantage · modern-minimal · v2.0.0 */
+/* Critique: shared focus and browser surfaces must remain visible on every route. */
+html,
+body {
+  overflow-x: clip;
+  scroll-padding-top: 5rem;
+}
+
+* {
+  scrollbar-color: var(--color-rule-strong) var(--color-paper);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+}

@@ -196,7 +196,7 @@ document.getElementById("login-form")?.addEventListener("submit", async (e) => {
     }
 
     // Lấy JWT thật từ backend
-    const API_URL = "http://localhost:8001";
+    const API_URL = window.GYMHEART_API_BASE || (["localhost", "127.0.0.1", ""].includes(location.hostname) ? "http://localhost:8001" : "https://gymheart-api.onrender.com");
     let authData;
     try {
       const res = await fetch(`${API_URL}/auth/login`, {
@@ -325,7 +325,7 @@ document
         phone: phone,
         role: "user",
         is_active: true,
-        avatar_url: `https://ui-avatars.com/api/?name=${encodeURIComponent(fullname)}&background=f42559&color=fff&size=200`,
+        avatar_url: `https://ui-avatars.com/api/?name=${encodeURIComponent(fullname)}&background=1b232b&color=c6f052&size=200`,
       };
 
       // Chỉ thêm requested_role nếu chọn coach
