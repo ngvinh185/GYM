@@ -1,32 +1,38 @@
-/* Hallmark · GymHeart · theme: Vantage · genre: modern-minimal · posture: restrained · v2.0.0 */
-/* Critique: one steel palette with lime reserved for primary and selected states keeps labels distinct. */
+/* GymHeart · theme: light cobalt · v3.0.0 */
+/* Critique: neutral paper, white cards, one cobalt accent reserved for primary and selected states. */
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200..700&display=swap");
 :root {
-  color-scheme: dark;
-  --color-paper: oklch(13.5% 0.012 235);
-  --color-paper-2: oklch(17% 0.014 235);
-  --color-paper-3: oklch(21% 0.016 235);
-  --color-ink: oklch(95% 0.006 230);
-  --color-ink-2: oklch(82% 0.012 230);
-  --color-muted: oklch(70% 0.014 230);
-  --color-rule: oklch(34% 0.016 235);
-  --color-rule-strong: oklch(47% 0.018 235);
-  --color-accent: oklch(89% 0.19 126);
-  --color-accent-hi: oklch(93% 0.17 126);
-  --color-accent-ink: oklch(19% 0.04 126);
-  --color-focus: oklch(89% 0.19 126);
-  --color-hero-shade: oklch(12% 0.01 235 / 0.74);
-  --color-hero-clear: oklch(12% 0.01 235 / 0);
-  --color-hero-header: oklch(13.5% 0.012 235 / 0.62);
-  --shadow-hero-text: 0 1px 8px oklch(0% 0 0 / 0.7);
-  --font-display: "Geologica", "Instrument Sans", Arial, sans-serif;
-  --font-body: "Geologica", "Instrument Sans", Arial, sans-serif;
-  --radius-card: 4px;
-  --radius-control: 6px;
-  --shadow-card: none;
-  /* Legacy light-theme variables still referenced by inline page styles: remapped to the dark palette. */
-  --dose-glass: var(--color-paper-2);
+  color-scheme: light;
+  --color-paper: #EDEEF1;
+  --color-paper-2: #FFFFFF;
+  --color-paper-3: #E3E6EC;
+  --color-card: #FFFFFF;
+  --color-ink: #0B0D12;
+  --color-ink-2: #3A3F4B;
+  /* spec muted is #6B7080; darkened slightly so it clears 4.5:1 on paper as well as on white */
+  --color-muted: #646978;
+  --color-rule: #D6D9E0;
+  --color-rule-strong: #B9BEC9;
+  --color-accent: #1F45D1;
+  --color-accent-hi: #132E9C;
+  --color-accent-deep: #132E9C;
+  --color-accent-soft: #E6EBFB;
+  --color-accent-ink: #FFFFFF;
+  --color-focus: #1F45D1;
+  --color-on-photo: #FFFFFF;
+  --color-hero-shade: rgba(11, 13, 18, 0.72);
+  --color-hero-clear: rgba(11, 13, 18, 0.08);
+  --color-hero-header: rgba(237, 238, 241, 0.9);
+  --shadow-hero-text: 0 1px 8px rgba(0, 0, 0, 0.55);
+  --font-display: "Inter Tight", Arial, sans-serif;
+  --font-body: "Inter Tight", Arial, sans-serif;
+  --radius-card: 24px;
+  --radius-control: 999px;
+  --shadow-card: 0 1px 2px rgba(11, 13, 18, 0.04), 0 8px 24px rgba(11, 13, 18, 0.06);
+  /* Legacy variables still referenced by inline page styles. */
+  --dose-glass: var(--color-card);
   --dose-glass-edge: var(--color-rule);
-  --dose-shadow: none;
-  --hm-shadow: none;
-  --light: var(--color-paper-2);
+  --dose-shadow: var(--shadow-card);
+  --hm-shadow: var(--shadow-card);
+  --light: var(--color-card);
 }
