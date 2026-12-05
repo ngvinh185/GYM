@@ -54,10 +54,30 @@ function buildDays(schedules, today, courses, coaches) {
   }));
 }
 
+function initials(name) {
+  const words = String(name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "";
+  const first = words[0][0];
+  const last = words.length > 1 ? words[words.length - 1][0] : "";
+  return (first + last).toLocaleUpperCase("vi");
+}
+
+function buildCoaches(coaches) {
+  if (!coaches || coaches.length === 0) return null;
+  return coaches.map((c) => ({
+    id: c.id,
+    name: c.full_name,
+    specialty: c.specialization ?? null,
+    photo: c.avatar_url || null,
+    initials: initials(c.full_name),
+  }));
+}
+
 export function buildHome(raw, { today }) {
   return {
     plans: buildPlans(raw.courses),
     days: buildDays(raw.schedules, today, raw.courses, raw.coaches),
+    coaches: buildCoaches(raw.coaches),
     sessionsPerWeek: raw.schedules ? raw.schedules.length : null,
   };
 }

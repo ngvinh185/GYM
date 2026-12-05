@@ -99,6 +99,26 @@ test("days: unreadable schedules hide the section", () => {
   assert.equal(view.sessionsPerWeek, null);
 });
 
+test("coaches: photo when present, otherwise first+last initials", () => {
+  const view = buildHome(
+    {
+      courses: [],
+      schedules: [],
+      coaches: [
+        { id: "a", full_name: "Nguyễn Văn Nam", avatar_url: null, specialization: "Tăng cơ" },
+        { id: "b", full_name: "linh", avatar_url: "https://x/y.jpg", specialization: null },
+      ],
+    },
+    { today: 1 },
+  );
+  assert.deepEqual(view.coaches, [
+    { id: "a", name: "Nguyễn Văn Nam", specialty: "Tăng cơ", photo: null, initials: "NN" },
+    { id: "b", name: "linh", specialty: null, photo: "https://x/y.jpg", initials: "L" },
+  ]);
+  assert.equal(buildHome({ courses: [], schedules: [], coaches: [] }, { today: 1 }).coaches, null);
+  assert.equal(buildHome({ courses: [], schedules: [], coaches: null }, { today: 1 }).coaches, null);
+});
+
 test("plans: level is shown as a Vietnamese label", () => {
   const view = buildHome(
     { courses: [course("x", 1, { level: "intermediate" })], schedules: [], coaches: [] },
