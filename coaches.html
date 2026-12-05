@@ -115,6 +115,7 @@ html body header nav a.nav-link:hover,html body header nav a.nav-link:focus,html
     <link href="tokens.css" rel="stylesheet" />
     <link href="base.css" rel="stylesheet" />
     <link href="vantage.css" rel="stylesheet" />
+    <link href="css/coach-photos.css" rel="stylesheet" />
   </head>
   <body class="bg-background-light text-[#1c0d11] min-h-screen">
     <!-- Top Navigation Bar -->
@@ -192,19 +193,19 @@ html body header nav a.nav-link:hover,html body header nav a.nav-link:focus,html
           </p>
         </div>
 
-        <!-- Hero Banner -->
-        <div
-          class="relative h-[400px] rounded-2xl overflow-hidden mb-16 shadow-2xl"
-        >
-          <img
-            src="img/khoahoc/download.webp"
-            alt="Training Session"
-            class="w-full h-full object-cover"
-          />
-          <div
-            class="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent flex items-center"
-          >
-            <div class="p-12 text-white max-w-2xl">
+        <!-- Coaching session photograph: Unsplash, photo-1571019614242-c5c5dee9f50b -->
+        <div class="coach-banner mb-16">
+          <div class="coach-banner__photo">
+            <img
+              src="img/coaches/training-session.webp"
+              srcset="img/coaches/training-session.webp 800w, https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&amp;w=1600&amp;q=86 1600w"
+              sizes="(max-width: 700px) 100vw, (max-width: 1200px) 50vw, 560px"
+              width="800" height="533"
+              alt="Huấn luyện viên theo dõi tư thế chống đẩy của học viên trong phòng tập"
+              onerror="if (this.hasAttribute('srcset')) { this.removeAttribute('srcset'); this.src = 'img/coaches/training-session.webp'; }"
+            />
+          </div>
+          <div class="coach-banner__copy">
               <h3 class="text-4xl font-black mb-4">
                 Đội Ngũ HLV Chuyên Nghiệp
               </h3>
@@ -232,7 +233,6 @@ html body header nav a.nav-link:hover,html body header nav a.nav-link:focus,html
                   <span>4.9/5 đánh giá</span>
                 </div>
               </div>
-            </div>
           </div>
         </div>
 
@@ -431,7 +431,10 @@ html body header nav a.nav-link:hover,html body header nav a.nav-link:focus,html
     <script src="js/supabase-config.js"></script>
 
     <!-- Load Coaches Script -->
-    <script>
+    <script type="module">
+      import { coachProfile } from "./js/home-model.mjs";
+      import { createCoachPortrait } from "./js/coach-portrait.mjs";
+
       async function loadCoaches() {
         try {
           const supabase = window.supabaseClient;
@@ -479,13 +482,7 @@ html body header nav a.nav-link:hover,html body header nav a.nav-link:focus,html
 
               return `
               <div class="bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all">
-                <div class="h-80 overflow-hidden">
-                  <img
-                    src="${coach.avatar_url || "https://ui-avatars.com/api/?name=" + encodeURIComponent(coach.full_name) + "&background=1b232b&color=c6f052&size=400"}"
-                    alt="${coach.full_name}"
-                    class="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
-                  />
-                </div>
+                <div class="coach-grid-photo"></div>
                 <div class="p-6">
                   <h3 class="text-xl font-bold mb-2">${coach.full_name}</h3>
                   <p class="text-primary font-semibold mb-2">
@@ -519,7 +516,11 @@ html body header nav a.nav-link:hover,html body header nav a.nav-link:focus,html
             })
             .join("");
 
-          document.getElementById("coaches-grid").innerHTML = coachesHTML;
+          const grid = document.getElementById("coaches-grid");
+          grid.innerHTML = coachesHTML;
+          grid.querySelectorAll(".coach-grid-photo").forEach((slot, index) => {
+            slot.append(createCoachPortrait(coachProfile(coaches[index])));
+          });
         } catch (error) {
           console.error("Error:", error);
           document.getElementById("coaches-grid").innerHTML = `

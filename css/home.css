@@ -206,12 +206,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: transform .6s var(--h-ease), opacity .6s var(--h-ease);
 }
 .coach-card[aria-hidden="true"] { opacity: 0; transform: rotate(4deg) translateX(30%) scale(.92); pointer-events: none; }
-.coach-card img { width: 100%; height: 100%; object-fit: cover; }
-.coach-card__initials {
-  width: 100%; height: 100%; display: grid; place-items: center;
-  background: radial-gradient(120% 80% at 30% 10%, #3A62F0, var(--h-accent) 45%, var(--h-accent-deep));
-  color: #fff; font-size: clamp(96px, 10vw, 150px); font-weight: 200; letter-spacing: -.02em;
-}
 .coach-card figcaption {
   position: absolute; left: 14px; bottom: 34px; text-align: left; color: #fff;
   padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3);

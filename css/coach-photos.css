@@ -1,0 +1,40 @@
+.coach-banner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-accent);
+}
+.coach-banner__copy {
+  grid-area: 1 / 1;
+  align-self: center;
+  padding: clamp(24px, 4vw, 52px);
+}
+html body .coach-banner__copy :is(h3,p,span) { color: #fff !important; }
+.coach-banner__photo { grid-area: 1 / 2; min-height: 320px; position: relative; }
+.coach-banner__photo img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover; border-radius: 0;
+}
+.coach-grid-photo { height: clamp(240px, 31vw, 340px); }
+.coach-portrait {
+  position: relative; width: 100%; height: 100%; overflow: hidden;
+  /* Equipment detail, Unsplash photo-1549719386-74dfcbf7dbed. */
+  background: #112034 url('../img/coaches/boxing-gloves.webp') center 62% / cover no-repeat;
+}
+.coach-portrait > img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; border-radius: 0; }
+.coach-portrait .coach-avatar, .coach-portrait .coach-monogram {
+  position: absolute; left: 20px; top: 20px;
+  border: 2px solid white; border-radius: 50%;
+}
+.coach-portrait .coach-avatar { width: var(--avatar-size); height: var(--avatar-size); }
+.coach-portrait .coach-monogram {
+  display: grid; place-items: center; width: 66px; height: 66px;
+  background: var(--color-accent); color: white !important;
+  font: 600 22px/1 var(--font-body);
+}
+@media (max-width: 700px) {
+  .coach-banner { grid-template-columns: 1fr; }
+  .coach-banner__photo { grid-area: auto; min-height: 0; aspect-ratio: 3 / 2; }
+  .coach-banner__copy { grid-area: auto; }
+}

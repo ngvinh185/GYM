@@ -62,16 +62,19 @@ function initials(name) {
   return (first + last).toLocaleUpperCase("vi");
 }
 
+export function coachProfile(coach) {
+  const avatar = coach.avatar_url;
+  return {
+    id: coach.id,
+    name: coach.full_name,
+    specialty: coach.specialization ?? null,
+    photo: avatar && !avatar.includes("ui-avatars.com") ? avatar : null,
+    initials: initials(coach.full_name),
+  };
+}
+
 function buildCoaches(coaches) {
-  if (!coaches || coaches.length === 0) return null;
-  return coaches.map((c) => ({
-    id: c.id,
-    name: c.full_name,
-    specialty: c.specialization ?? null,
-    // ui-avatars.com is a generated letters placeholder, not a photo; our own initials card fits the theme
-    photo: c.avatar_url && !c.avatar_url.includes("ui-avatars.com") ? c.avatar_url : null,
-    initials: initials(c.full_name),
-  }));
+  return coaches?.length ? coaches.map(coachProfile) : null;
 }
 
 export function buildHome(raw, { today }) {
