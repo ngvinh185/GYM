@@ -22,7 +22,7 @@
     <title>Admin Dashboard - GymHeart</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200..700&amp;display=swap"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&amp;subset=vietnamese&amp;display=swap"
       rel="stylesheet"
     />
     <link
@@ -40,7 +40,7 @@
               "background-light": "#f8f5f6",
             },
             fontFamily: {
-              display: ["Inter Tight"],
+              display: ["Be Vietnam Pro"],
             },
             borderRadius: {
               DEFAULT: "0.25rem",
@@ -54,7 +54,7 @@
     </script>
     <style>
       body {
-        font-family: "Inter Tight", sans-serif;
+        font-family: "Be Vietnam Pro", sans-serif;
       }
       .sidebar-active {
         @apply bg-pink-50 text-primary border-r-4 border-primary;
@@ -77,7 +77,7 @@
     <link href="vantage.css" rel="stylesheet" />
   </head>
   <body class="bg-background-light text-[#1c0d11] antialiased">
-    <div class="flex h-screen overflow-hidden">
+    <div class="staff-dashboard flex h-screen overflow-hidden">
       <!-- Sidebar -->
       <aside
         class="w-64 flex-shrink-0 bg-white border-r border-[#e8ced5] flex flex-col"
@@ -91,7 +91,7 @@
             Admin Panel
           </h2>
         </div>
-        <div class="px-4 flex flex-col gap-1 grow">
+        <div class="staff-nav px-4 flex flex-col gap-1 grow">
           <div
             data-section="dashboard"
             class="flex items-center gap-3 px-4 py-3 sidebar-active rounded-lg cursor-pointer"
@@ -117,7 +117,7 @@
             <p class="text-sm font-medium">Người dùng</p>
             <span
               id="coach-requests-badge"
-              class="ml-auto px-2 py-1 text-xs font-bold rounded-full bg-orange-500 text-white hidden"
+              class="ml-auto px-2 py-1 text-xs font-bold rounded-full bg-primary text-white hidden"
               >0</span
             >
           </div>
@@ -1427,6 +1427,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           const button = document.getElementById(`range-btn-${range}`);
           if (!button) return;
           const isActive = range === dashboardRange;
+          button.setAttribute("aria-pressed", String(isActive));
           button.classList.toggle("bg-primary", isActive);
           button.classList.toggle("text-white", isActive);
           button.classList.toggle("border-primary", isActive);
@@ -1549,8 +1550,8 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
               {
                 label: "Doanh thu (VND)",
                 data: values,
-                borderColor: "#c6f052",
-                backgroundColor: "rgba(244, 37, 89, 0.15)",
+                borderColor: "#1F45D1",
+                backgroundColor: "rgba(31, 69, 209, 0.15)",
                 fill: true,
                 tension: 0.35,
                 pointRadius: 4,
@@ -1576,7 +1577,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                   callback: (value) =>
                     `${Number(value).toLocaleString("vi-VN")}đ`,
                 },
-                grid: { color: "rgba(156, 73, 94, 0.12)" },
+                grid: { color: "rgba(11, 13, 18, 0.12)" },
               },
               x: {
                 grid: { display: false },
@@ -1606,7 +1607,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                   statusCounts.completed,
                   statusCounts.cancelled,
                 ],
-                backgroundColor: ["#22c55e", "#f59e0b", "#3b82f6", "#ef4444"],
+                backgroundColor: ["#1F45D1", "#0B0D12", "#849BEA", "#C5CBD7"],
                 borderWidth: 0,
               },
             ],
