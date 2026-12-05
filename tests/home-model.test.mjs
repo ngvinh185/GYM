@@ -42,6 +42,44 @@ test("plans: two courses show both, none featured; no courses hides the section"
   assert.equal(buildHome({ courses: null, schedules: [], coaches: [] }, { today: 1 }).plans, null);
 });
 
+const slot = (id, dow, start, end, extra = {}) => ({
+  id,
+  course_id: "boxing",
+  title: `Lớp ${id}`,
+  day_of_week: dow,
+  start_time: start,
+  end_time: end,
+  location: "Tầng 2",
+  room_number: "P201",
+  max_capacity: 20,
+  coach_id: null,
+  ...extra,
+});
+
+test("days: seven days Monday-first, today flagged, rows sorted by start time", () => {
+  const schedules = [
+    slot("late", 2, "18:00:00", "19:00:00"),
+    slot("early", 2, "06:30:00", "07:30:00"),
+    slot("sunday", 0, "08:00:00", "09:00:00"),
+  ];
+  const view = buildHome({ courses: [], schedules, coaches: [] }, { today: 2 });
+  assert.deepEqual(
+    view.days.map((d) => [d.label, d.isToday, d.rows.length]),
+    [["T2", false, 0], ["T3", true, 2], ["T4", false, 0], ["T5", false, 0], ["T6", false, 0], ["T7", false, 0], ["CN", false, 1]],
+  );
+  assert.deepEqual(
+    view.days[1].rows.map((r) => [r.title, r.time, r.room]),
+    [["Lớp early", "06:30–07:30", "Tầng 2 · P201"], ["Lớp late", "18:00–19:00", "Tầng 2 · P201"]],
+  );
+  assert.equal(view.sessionsPerWeek, 3);
+});
+
+test("days: unreadable schedules hide the section", () => {
+  const view = buildHome({ courses: [], schedules: null, coaches: [] }, { today: 2 });
+  assert.equal(view.days, null);
+  assert.equal(view.sessionsPerWeek, null);
+});
+
 test("plans: level is shown as a Vietnamese label", () => {
   const view = buildHome(
     { courses: [course("x", 1, { level: "intermediate" })], schedules: [], coaches: [] },
