@@ -2,6 +2,13 @@
 
 const vnd = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
 
+const LEVELS = {
+  beginner: "Mới bắt đầu",
+  intermediate: "Trung cấp",
+  advanced: "Nâng cao",
+  all_levels: "Mọi cấp độ",
+};
+
 function buildPlans(courses) {
   if (!courses || courses.length === 0) return null;
   const sorted = [...courses].sort((a, b) => a.price - b.price);
@@ -11,7 +18,7 @@ function buildPlans(courses) {
     name: c.course_name,
     price: vnd.format(c.price),
     weeks: c.duration_weeks,
-    level: c.level,
+    level: LEVELS[c.level] ?? LEVELS.all_levels,
     featured: picks.length === 3 && i === 1,
   }));
 }

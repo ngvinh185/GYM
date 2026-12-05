@@ -31,3 +31,21 @@ test("plans: picks the cheapest, middle and most expensive course, middle one fe
     ],
   );
 });
+
+test("plans: two courses show both, none featured; no courses hides the section", () => {
+  const two = buildHome(
+    { courses: [course("a", 2000000), course("b", 1000000)], schedules: [], coaches: [] },
+    { today: 1 },
+  );
+  assert.deepEqual(two.plans.map((p) => [p.id, p.featured]), [["b", false], ["a", false]]);
+  assert.equal(buildHome({ courses: [], schedules: [], coaches: [] }, { today: 1 }).plans, null);
+  assert.equal(buildHome({ courses: null, schedules: [], coaches: [] }, { today: 1 }).plans, null);
+});
+
+test("plans: level is shown as a Vietnamese label", () => {
+  const view = buildHome(
+    { courses: [course("x", 1, { level: "intermediate" })], schedules: [], coaches: [] },
+    { today: 1 },
+  );
+  assert.equal(view.plans[0].level, "Trung cấp");
+});
