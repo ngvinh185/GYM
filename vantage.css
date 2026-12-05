@@ -1,6 +1,6 @@
 /* Hallmark · GymHeart · redesign: restyle · scope: site · genre: modern-minimal · theme: Vantage · vantage: interior/steel · posture: restrained · built: the project · v2.0.0 */
 /* Critique: legacy per-page !important rules caused dark-on-dark labels and invisible hover/active states; this shared layer is loaded last. */
-/* waive 23: lime primary fills are compact controls, not viewport-wide surfaces. */
+/* waive 23: cobalt primary fills are compact controls, not viewport-wide surfaces. */
 /* waive F4: routes are separate documents; each has one visible primary action. */
 html,
 body {
@@ -10,7 +10,7 @@ body {
   font-family: var(--font-body) !important;
   font-size: 16px;
   line-height: 1.6;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body,
@@ -36,8 +36,7 @@ html body h4,
 html body h5,
 html body h6 {
   font-family: var(--font-display) !important;
-  font-weight: 400 !important;
-  font-variation-settings: "SHRP" 100;
+  font-weight: 600 !important;
   letter-spacing: -0.035em;
   line-height: 1.08;
   text-wrap: balance;
@@ -508,7 +507,7 @@ body:has(#section-home) #section-home > section:first-of-type h1 {
 
 #home h1, #home h1 *, #home p,
 .user-strength-hero h1, .user-strength-hero p {
-  color: var(--color-ink) !important;
+  color: var(--color-on-photo) !important;
   text-shadow: var(--shadow-hero-text) !important;
 }
 
@@ -659,11 +658,11 @@ html:root body header button:hover * {
   color: var(--color-accent-ink) !important;
 }
 
-/* Hero: primary lime, secondary ghost */
+/* Hero: primary cobalt, secondary ghost on photo */
 html:root body #home button {
-  background: oklch(13.5% 0.012 235 / 0.55) !important;
-  border: 1px solid var(--color-ink-2) !important;
-  color: var(--color-ink) !important;
+  background: rgba(11, 13, 18, 0.45) !important;
+  border: 1px solid var(--color-on-photo) !important;
+  color: var(--color-on-photo) !important;
   text-shadow: none !important;
   border-radius: var(--radius-control) !important;
   backdrop-filter: blur(6px);
@@ -674,29 +673,30 @@ html:root body #home button:first-of-type {
   color: var(--color-accent-ink) !important;
 }
 html:root body #home button:hover {
-  border-color: var(--color-accent) !important;
-  color: var(--color-accent) !important;
+  background: rgba(11, 13, 18, 0.7) !important;
+  border-color: var(--color-on-photo) !important;
+  color: var(--color-on-photo) !important;
 }
 html:root body #home button:first-of-type:hover {
   background: var(--color-accent-hi) !important;
   color: var(--color-accent-ink) !important;
 }
 html:root body #home .rounded-full:not(button) {
-  background: oklch(89% 0.19 126 / 0.12) !important;
-  border-color: oklch(89% 0.19 126 / 0.45) !important;
+  background: rgba(31, 69, 209, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
 }
 html:root body #home .rounded-full:not(button) * {
-  color: var(--color-accent) !important;
+  color: var(--color-on-photo) !important;
   text-shadow: none !important;
 }
 
-/* Auth card: dark surface, readable labels */
+/* Auth card: white surface, readable labels */
 html:root body:has(#login-form) main > div,
 html:root body:has(#login-form) main > div > div:nth-child(4) {
   background: var(--color-paper-2) !important;
   border: 1px solid var(--color-rule) !important;
-  border-radius: 10px !important;
-  box-shadow: 0 24px 60px oklch(0% 0 0 / 0.45) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card) !important;
 }
 html:root body:has(#login-form) main :is(h2, label) { color: var(--color-ink) !important; }
 html:root body:has(#login-form) main :is(p, a) { color: var(--color-muted) !important; }
@@ -719,7 +719,7 @@ html:root body:has(#login-form) main .tab-active * {
 html:root body [class*="from-primary/10"],
 html:root body [class*="from-pink-"] {
   background: var(--color-paper-2) !important;
-  background-image: radial-gradient(120% 140% at 0% 0%, oklch(89% 0.19 126 / 0.10), transparent 55%) !important;
+  background-image: radial-gradient(120% 140% at 0% 0%, rgba(31, 69, 209, 0.10), transparent 55%) !important;
   border: 1px solid var(--color-rule) !important;
 }
 html:root body [class*="from-primary/10"] :is(h2, h3) { color: var(--color-ink) !important; }
@@ -730,10 +730,10 @@ html:root body [class*="from-primary/10"] button:first-of-type {
   color: var(--color-accent-ink) !important;
 }
 
-/* Full-width lime CTA band → dark band with lime accent */
+/* Full-width CTA band: white band with cobalt accent */
 html:root body section.bg-primary {
   background: var(--color-paper-2) !important;
-  background-image: radial-gradient(80% 120% at 50% 0%, oklch(89% 0.19 126 / 0.14), transparent 70%) !important;
+  background-image: radial-gradient(80% 120% at 50% 0%, rgba(31, 69, 209, 0.14), transparent 70%) !important;
   border-block: 1px solid var(--color-rule) !important;
 }
 html:root body section.bg-primary :is(h2, p) { color: var(--color-ink) !important; }
@@ -747,8 +747,8 @@ html:root body section.bg-primary button {
 html:root body [class*="bg-yellow-100"],
 html:root body [class*="bg-red-100"],
 html:root body [class*="bg-primary/"] {
-  background: oklch(89% 0.19 126 / 0.12) !important;
-  border-color: oklch(89% 0.19 126 / 0.35) !important;
+  background: rgba(31, 69, 209, 0.12) !important;
+  border-color: rgba(31, 69, 209, 0.35) !important;
 }
 html:root body :is([class*="bg-yellow-100"], [class*="bg-red-100"]),
 html:root body :is([class*="bg-yellow-100"], [class*="bg-red-100"]) * {
@@ -787,9 +787,9 @@ html:root body main a.text-primary:not(.bg-primary) {
 
 /* Member home hero buttons (legacy rule painted them dark green) */
 html:root body #section-home > section:first-of-type button {
-  background: oklch(13.5% 0.012 235 / 0.55) !important;
-  border: 1px solid var(--color-ink-2) !important;
-  color: var(--color-ink) !important;
+  background: rgba(11, 13, 18, 0.45) !important;
+  border: 1px solid var(--color-on-photo) !important;
+  color: var(--color-on-photo) !important;
   border-radius: var(--radius-control) !important;
 }
 html:root body #section-home > section:first-of-type button.bg-primary,
@@ -797,4 +797,69 @@ html:root body #section-home > section:first-of-type button:first-of-type {
   background: var(--color-accent) !important;
   border-color: var(--color-accent) !important;
   color: var(--color-accent-ink) !important;
+}
+
+/* ===== Light cobalt theme: pills, cards, cobalt selected states ===== */
+html:root body :is(button, [role="button"], a.bg-primary) {
+  border-radius: var(--radius-control) !important;
+}
+html:root body main :is(.bg-white, [class*="shadow"], .rounded-xl, .rounded-2xl, .rounded-3xl):not(button, a, input, select, textarea, img, span, label),
+html:root body #courses-grid > div {
+  border-radius: var(--radius-card) !important;
+}
+html:root body :is(.tab-active, .sidebar-active, aside [data-section].sidebar-active),
+html:root body :is(.tab-active, .sidebar-active, aside [data-section].sidebar-active) *,
+html:root body :is(#tab-active, #tab-completed, #tab-pending):is(.text-primary, [aria-selected="true"]),
+html:root body :is(#tab-active, #tab-completed, #tab-pending):is(.text-primary, [aria-selected="true"]) * {
+  background: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+  color: var(--color-accent-ink) !important;
+}
+html:root body :is(.tab-active, .sidebar-active, #tab-active.text-primary, #tab-completed.text-primary, #tab-pending.text-primary):hover {
+  background: var(--color-accent-hi) !important;
+  color: var(--color-accent-ink) !important;
+}
+/* Dashboard header nav ([data-section]): legacy inline rules painted active/hover white */
+html:root body header [data-section],
+html:root body header [data-section] * {
+  color: var(--color-ink-2) !important;
+}
+html:root body header [data-section]:hover,
+html:root body header [data-section]:hover *,
+html:root body header :is([data-section].text-primary, [data-section].font-semibold),
+html:root body header :is([data-section].text-primary, [data-section].font-semibold) * {
+  color: var(--color-accent) !important;
+}
+/* Visible focus ring everywhere (legacy inline rules removed it on some controls) */
+html:root body :is(a, button, input, select, textarea, summary, [role="button"], [tabindex], [data-section]):focus-visible {
+  outline: 2px solid var(--color-focus) !important;
+  outline-offset: 2px !important;
+}
+/* Sections sit on paper; cards inside them are white */
+html:root body .section-content,
+html:root body section,
+html:root body section.bg-white {
+  background-color: var(--color-paper) !important;
+}
+html:root body section :is(.bg-white, [class*="bg-gray-"], [class*="bg-pink-"]):not(button, a, input, select, textarea, span) {
+  background-color: var(--color-card) !important;
+  border-color: var(--color-rule) !important;
+}
+/* Text over photos (dark gradient overlays) stays white */
+html:root body [class*="from-black"],
+html:root body [class*="from-black"] * {
+  color: var(--color-on-photo) !important;
+  text-shadow: var(--shadow-hero-text) !important;
+}
+/* Former dark-green gradient panels become cobalt panels */
+html:root body :is(.hero-gradient, .heart-gradient) {
+  background: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+}
+html:root body :is(.hero-gradient, .heart-gradient) *:not(button, button *) {
+  color: var(--color-accent-ink) !important;
+}
+html:root body :is(.gender-option, label):has(input[type="radio"][name="gender"]:checked) {
+  background: var(--color-accent-soft) !important;
+  border-color: var(--color-accent) !important;
 }
