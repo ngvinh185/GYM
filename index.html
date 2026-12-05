@@ -2,1095 +2,233 @@
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>GymHeart Fitness - Phòng Gym Hiện Đại</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <!-- Material Symbols -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-      rel="stylesheet"
-    />
-    <!-- Google Fonts: Lexend -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&amp;display=swap"
-      rel="stylesheet"
-    />
-    <script id="tailwind-config">
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              primary: "#c6f052",
-              "background-light": "#fcf8f9",
-            },
-            fontFamily: {
-              display: ["Lexend", "sans-serif"],
-            },
-            borderRadius: {
-              DEFAULT: "0.25rem",
-              lg: "0.5rem",
-              xl: "0.75rem",
-              full: "9999px",
-            },
-          },
-        },
-      };
-    </script>
-    <style>
-      body {
-        font-family: "Lexend", sans-serif;
-      }
-      html {
-        scroll-behavior: smooth;
-      }
-      .hero-gradient {
-        background: linear-gradient(135deg, #c6f052 0%, #9fd13a 100%);
-      }
-      .material-symbols-outlined {
-        font-variation-settings:
-          "FILL" 0,
-          "wght" 400,
-          "GRAD" 0,
-          "opsz" 24;
-      }
-      .fill-heart {
-        font-variation-settings: "FILL" 1;
-      }
-      .nav-link.nav-link-active {
-        color: #c6f052 !important;
-        font-weight: 700 !important;
-        border-color: #c6f052 !important;
-      }
-
-      /* ====================== LUXURY DARK MODE ====================== */
-
-      /* Global smooth transition */
-      *,
-      *::before,
-      *::after {
-        transition:
-          background-color var(--transition-speed) ease,
-          border-color var(--transition-speed) ease,
-          color var(--transition-speed) ease,
-          box-shadow var(--transition-speed) ease;
-      }
-    
-
-/* Hallmark · GymHeart · theme: Vantage · modern-minimal · shared overrides: vantage.css · v2.0.0 */
-/* Critique: legacy page styles conflict on hover and selected states; vantage.css is the final shared layer. */
-:root{--color-paper:#f7f5ed;--color-paper-2:#f0f3e9;--color-paper-3:#e3eadb;--color-ink:#26322d;--color-ink-2:#3e5047;--color-muted:#65736b;--color-rule:#d5ddd1;--color-accent:#39836a;--color-accent-deep:#2c6d56;--color-accent-soft:#dcece2;--color-accent-ink:#fbfff9;--color-focus:#32765d;--light:#fffdf7;--font-display:"Schibsted Grotesk",Arial,sans-serif;--font-body:"Instrument Sans",Arial,sans-serif;--font-mono:"DM Mono",monospace;--hm-shadow:0 10px 26px rgba(34,55,43,.09)}
-html,body{overflow-x:clip}body{font-family:var(--font-body);background:var(--color-paper);color:var(--color-ink);line-height:1.55}h1,h2,h3,h4{font-family:var(--font-display);font-weight:650;letter-spacing:-.03em;overflow-wrap:break-word;min-width:0}p{line-height:1.6}a,button,input,select,textarea{transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}.bg-background-light{background:var(--color-paper)!important}.bg-white{background:rgba(255,253,247,.82)!important}.bg-primary{background:var(--color-accent)!important;color:var(--color-accent-ink)!important}.text-primary{color:var(--color-accent-deep)!important}.text-\[\#1c0d11\]{color:var(--color-ink)!important}.text-\[\#9c495e\]{color:var(--color-muted)!important}.border-pink-100,.border-\[\#e8ced5\],.border-\[\#f4e7ea\]{border-color:var(--color-rule)!important}.bg-pink-50{background:var(--color-accent-soft)!important}.rounded-xl{border-radius:14px!important}.rounded-lg{border-radius:10px!important}.shadow-sm,.shadow-md,.shadow-lg,.shadow-xl{box-shadow:var(--hm-shadow)!important}.material-symbols-outlined{font-family:"Material Symbols Outlined"!important;font-style:normal!important;font-weight:normal!important;letter-spacing:normal!important;text-transform:none!important;font-feature-settings:"liga";line-height:1}.hero-gradient,.heart-gradient{background:linear-gradient(135deg,#263c33,#3c725b)!important}.hero-gradient h1,.hero-gradient h2,.hero-gradient p,.heart-gradient h1,.heart-gradient h2,.heart-gradient p{color:#fbfff9!important}.hero-gradient .text-primary,.heart-gradient .text-primary{color:#c7e3cb!important}
-button{min-height:42px;border-radius:10px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(35,65,48,.12),0 5px 12px rgba(35,65,48,.08)}button:active{transform:translateY(2px)}input,select,textarea{background:var(--light)!important;border:1px solid var(--color-rule)!important;color:var(--color-ink)!important;border-radius:10px!important;min-height:44px}aside{background:rgba(240,243,233,.96)!important;color:var(--color-ink)}aside [data-section].sidebar-active{background:var(--color-accent-soft)!important;color:var(--color-ink)!important;border-color:var(--color-accent)!important} .section-content table{border-collapse:separate;border-spacing:0}.section-content th{background:var(--color-paper-3);color:var(--color-ink)}.section-content td,.section-content th{border-color:var(--color-rule)!important}.section-content tr:hover{background:rgba(57,131,106,.06)}
-#courses-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px;align-items:stretch}#courses-grid>div{display:grid;grid-template-rows:210px 1fr;background:rgba(255,253,247,.85)!important;border:1px solid var(--color-rule)!important;border-radius:14px!important;box-shadow:var(--hm-shadow)!important;overflow:hidden}#courses-grid>div>div:first-child{height:auto!important}#courses-grid>div>div:last-child{display:flex;flex-direction:column}#courses-grid>div>div:last-child>div:last-child{margin-top:auto;border-color:var(--color-rule)!important}#courses-grid button{background:var(--color-accent)!important;color:var(--color-accent-ink)!important}
-@media(max-width:700px){#courses-grid{grid-template-columns:1fr;gap:16px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-
-/* Dose finish: daylight photography, translucent organiser surfaces, restrained pharmacy green. */
-:root{--dose-glass:rgba(255,253,247,.76);--dose-glass-edge:rgba(255,255,255,.92);--dose-shadow:0 14px 32px rgba(42,62,47,.08),inset 0 1px 0 rgba(255,255,255,.88)}
-.heart-pattern{background-image:none!important}.hero-gradient,.heart-gradient{background:linear-gradient(145deg,#294137,#48735d)!important}.hero-gradient img,.heart-gradient img{filter:saturate(.72) contrast(.94) sepia(.08)}
-img{filter:saturate(.82) contrast(.96) sepia(.04)}#courses-grid img{filter:saturate(.82) contrast(.96) sepia(.05);border-radius:14px 14px 0 0}#courses-grid>div{background:var(--dose-glass)!important;border-color:rgba(116,139,116,.28)!important;box-shadow:var(--dose-shadow)!important;backdrop-filter:blur(12px)}
-main .bg-white,main [class*=shadow],.section-content>div>div.bg-white,.section-content>div.bg-white{background-color:var(--dose-glass)!important;border-color:rgba(116,139,116,.26)!important;box-shadow:var(--dose-shadow)!important;backdrop-filter:blur(10px)}
-aside{background:rgba(233,239,225,.82)!important;backdrop-filter:blur(12px)}header{background:rgba(255,253,247,.82)!important;backdrop-filter:blur(12px)}.bg-primary{background:linear-gradient(180deg,#559278,#39785f)!important;color:#fff!important}.text-primary{color:#39785f!important}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
-
-/* Two-colour system: paper and green-black ink. */
-:root{--color-paper:#f5f4ed;--color-paper-2:#f5f4ed;--color-paper-3:#e4e6dc;--color-ink:#203a30;--color-ink-2:#203a30;--color-muted:#203a30;--color-rule:#203a30;--color-accent:#203a30;--color-accent-deep:#203a30;--color-accent-soft:#f5f4ed;--color-accent-ink:#f5f4ed;--color-focus:#203a30;--hm-shadow:0 0 0 1px #203a30}
-html,body{background:#f5f4ed!important;color:#203a30!important}body,main,header,footer,.bg-white,.bg-background-light,.bg-pink-50,[class*=bg-gray-],[class*=bg-orange-],[class*=bg-red-],[class*=bg-green-],[class*=bg-blue-]{background-color:#f5f4ed!important;color:#203a30!important}aside,.hero-gradient,.heart-gradient{background:#203a30!important;color:#f5f4ed!important}h1,h2,h3,h4,p,small,label,td,th,a,.text-primary,[class*=text-pink-],[class*=text-red-],[class*=text-orange-],[class*=text-green-],[class*=text-blue-],[class*=text-gray-]{color:#203a30!important}aside h1,aside h2,aside h3,aside p,aside a,.hero-gradient h1,.hero-gradient h2,.hero-gradient p,.heart-gradient h1,.heart-gradient h2,.heart-gradient p{color:#f5f4ed!important}.bg-primary,button,.sidebar-active{background:#203a30!important;color:#f5f4ed!important;border-color:#203a30!important}button:hover{background:#f5f4ed!important;color:#203a30!important}input,select,textarea{background:#f5f4ed!important;color:#203a30!important;border:1px solid #203a30!important}*{border-color:#203a30!important;box-shadow:none!important}.hero-gradient,.heart-gradient{background-image:none!important}.heart-pattern{background-image:none!important}img{filter:grayscale(1)!important}#courses-grid>div{background:#f5f4ed!important;border:1px solid #203a30!important}#courses-grid img{filter:grayscale(1)!important}.material-symbols-outlined{color:inherit!important}
-
-/* Contrast correction for photo heroes and primary actions. */
-#home{color:#f5f4ed!important}#home h1,#home h1 span,#home p,#home .text-white,#home [class*=text-white],#home .text-primary{color:#f5f4ed!important}#home .absolute.inset-0 img{filter:grayscale(1) brightness(.62)!important}#home .absolute.inset-0 .bg-gradient-to-r{background:linear-gradient(90deg,rgba(18,34,27,.82),rgba(18,34,27,.58) 55%,rgba(18,34,27,.32))!important}#home button{background:#f5f4ed!important;color:#203a30!important;border:1px solid #f5f4ed!important}#home button:hover{background:#203a30!important;color:#f5f4ed!important}header{background:#f5f4ed!important;color:#203a30!important}header a,header h1,header h2{color:#203a30!important}header button{background:#203a30!important;color:#f5f4ed!important}
-img,#home .absolute.inset-0 img,#courses-grid img{filter:none!important}
-
-/* Hero contrast: preserve the full-colour photograph and make all copy legible. */
-html body #home h1,html body #home h1 span,html body #home p,html body #home .text-white,html body #home [class*=text-]{color:#fffdf7!important;text-shadow:0 2px 8px rgba(0,0,0,.82)!important}html body #home .absolute.inset-0 img{filter:none!important}html body #home .absolute.inset-0 .bg-gradient-to-r{background:linear-gradient(90deg,rgba(12,20,17,.78),rgba(12,20,17,.62) 55%,rgba(12,20,17,.45))!important}html body #home button{background:#203a30!important;color:#f5f4ed!important;text-shadow:none!important;border:1px solid #f5f4ed!important}html body #home button:hover{background:#f5f4ed!important;color:#203a30!important}
-
-#home{justify-content:flex-start!important}#home>div:nth-of-type(3){width:min(100%,1280px);margin-inline:auto;text-align:left!important;padding-left:clamp(24px,8vw,140px)!important}#home>div:nth-of-type(3)>div{text-align:left!important;margin-left:0!important;max-width:620px!important}#home h1{max-width:620px;text-align:left!important}#home p{max-width:560px!important;text-align:left!important}#home .absolute.inset-0 .bg-gradient-to-r{background:linear-gradient(90deg,rgba(10,12,10,.72) 0%,rgba(10,12,10,.48) 42%,rgba(10,12,10,.08) 82%)!important}#home .inline-grid{border-color:rgba(255,255,255,.55)!important}@media(max-width:700px){#home>div:nth-of-type(3){padding:24px!important}#home h1{font-size:2.7rem!important}}
-
-#home>.relative.z-10{width:100%!important;max-width:none!important;margin:0!important;padding:0 clamp(24px,6vw,96px)!important}#home>.relative.z-10>div{text-align:left!important;margin:0!important;max-width:650px!important}#home h1,#home p{text-align:left!important}#home h1{max-width:620px!important}
-
-/* Align all hero copy to one left edge and unify the header with the ink colour. */
-#home>.relative.z-10,#home>.relative.z-10>div{margin-left:0!important;margin-right:0!important;text-align:left!important}#home h1,#home h1 span,#home p,#home .flex.gap-4{margin-left:0!important;margin-right:0!important;text-align:left!important}#home p{max-width:620px!important}#home .flex.gap-4{justify-content:flex-start!important}#home header{background:#203a30!important;color:#f5f4ed!important}body>header,body>div>header{background:#203a30!important;color:#f5f4ed!important}body>div>header a,body>div>header h1,body>div>header h2,body>div>header button{color:#f5f4ed!important}body>div>header button{background:#203a30!important;border-color:#f5f4ed!important}
-header{background:#203a30!important;color:#f5f4ed!important}header a,header h1,header h2,header button,header .material-symbols-outlined{color:#f5f4ed!important}header button{background:#203a30!important;border-color:#f5f4ed!important}
-/* Index header contrast and brand lockup. */
-html body header{background:#203a30!important;border-color:rgba(245,244,237,.28)!important}html body header h2,html body header .text-\[\#1c0d11\],html body header .nav-link,html body header .material-symbols-outlined{color:#f5f4ed!important}html body header .nav-link.nav-link-active{color:#f5f4ed!important;border-color:#f5f4ed!important;font-weight:700!important}html body header button{background:#203a30!important;color:#f5f4ed!important;border:1px solid #f5f4ed!important}html body header button:hover{background:#f5f4ed!important;color:#203a30!important}
-
-/* Keep the active navigation item in the shared green-and-paper palette. */
-html body header .nav-link.nav-link-active,html body header nav a[aria-current="page"]{color:#203a30!important;border-color:#203a30!important;font-weight:700!important}header nav a.nav-link{color:#203a30!important}header nav a.nav-link:hover{color:#203a30!important}
-
-html body header .nav-link.nav-link-active{color:#f5f4ed!important;border-color:#f5f4ed!important}html body header nav a.nav-link{color:#f5f4ed!important}
-
-html body header nav a.nav-link:hover,html body header nav a.nav-link:hover *,html body header nav a.nav-link:focus-visible,html body header nav a.nav-link:focus-visible *{color:#f5f4ed!important;background:transparent!important;text-decoration:none!important}
-
-html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.nav-link-active:hover,html body header nav a.nav-link.nav-link-active:focus{color:#f5f4ed!important;border-color:#f5f4ed!important;background:transparent!important;font-weight:700!important}
-</style>
-  
-  
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-      <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GymHeart · Phòng gym cho sự tiến bộ thật</title>
+    <meta name="description" content="GymHeart – phòng gym có huấn luyện viên kèm từng buổi tại 123 Đường Láng, Đống Đa, Hà Nội. Buổi đầu tiên miễn phí." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,200..700;1,200..700&display=swap" rel="stylesheet" />
     <link href="tokens.css" rel="stylesheet" />
-    <link href="base.css" rel="stylesheet" />
-    <link href="vantage.css" rel="stylesheet" />
+    <link href="css/home.css" rel="stylesheet" />
   </head>
-  <body class="bg-background-light text-[#1c0d11] min-h-screen">
-    <!-- Top Navigation Bar -->
-    <header
-      class="w-full border-b border-solid border-[#f4e7ea] bg-white/80 backdrop-blur-md sticky top-0 z-50"
-    >
-      <div
-        class="max-w-[1200px] mx-auto px-4 sm:px-10 py-3 flex items-center justify-between"
-      >
-        <div class="flex items-center gap-2">
-          <div class="size-8 text-primary">
-            <span
-              class="material-symbols-outlined text-3xl font-bold fill-heart"
-              >favorite</span
-            >
-          </div>
-          <h2
-            class="text-[#1c0d11] text-xl font-bold leading-tight tracking-tight"
-          >
-            GymHeart
-          </h2>
-        </div>
-        <nav class="hidden md:flex items-center gap-8">
-          <a
-            class="nav-link text-[#1c0d11] text-sm font-medium hover:text-primary transition-colors border-b-2 border-transparent pb-1"
-            href="#home"
-            >Trang chủ</a
-          >
-          <a
-            class="nav-link text-[#1c0d11] text-sm font-medium hover:text-primary transition-colors border-b-2 border-transparent pb-1"
-            href="facilities.html"
-            >Cơ sở vật chất</a
-          >
-          <a
-            class="nav-link text-[#1c0d11] text-sm font-medium hover:text-primary transition-colors border-b-2 border-transparent pb-1"
-            href="coaches.html"
-            >HLV</a
-          >
-          <a
-            class="nav-link text-[#1c0d11] text-sm font-medium hover:text-primary transition-colors border-b-2 border-transparent pb-1"
-            href="services.html"
-            >Dịch vụ</a
-          >
-          <a
-            class="nav-link text-[#1c0d11] text-sm font-medium hover:text-primary transition-colors border-b-2 border-transparent pb-1"
-            href="#community"
-            >Cộng đồng</a
-          >
-          <a
-            class="nav-link text-[#1c0d11] text-sm font-medium hover:text-primary transition-colors border-b-2 border-transparent pb-1"
-            href="#contact"
-            >Liên hệ</a
-          >
-        </nav>
-        <div class="flex gap-3 items-center">
-          <!-- Luxury Dark Mode Toggle -->
+  <body>
+    <a class="skip" href="#main">Bỏ qua tới nội dung</a>
 
-          <button
-            onclick="window.location.href = 'auth.html'"
-            class="flex min-w-[100px] cursor-pointer items-center justify-center rounded-lg h-10 px-4 bg-primary text-white text-sm font-bold tracking-wide hover:bg-opacity-90 transition-all"
-          >
-            Đăng Nhập
-          </button>
-        </div>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="GymHeart, trang chủ">
+        <svg class="brand__mark" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 3h28l-4 5H6zM8 11h18l-4 5H12zM13 19h8l-4 5z" fill="currentColor"/></svg>
+        <span>GymHeart</span>
+      </a>
+      <nav class="nav" id="site-nav" aria-label="Điều hướng chính">
+        <a href="facilities.html">Cơ sở vật chất</a>
+        <a href="coaches.html">HLV</a>
+        <a href="services.html">Dịch vụ</a>
+        <a href="#schedule">Lịch tập</a>
+        <a href="#pricing">Bảng giá</a>
+      </nav>
+      <div class="site-header__actions">
+        <a class="btn btn--white" href="auth.html">Đăng nhập</a>
+        <button class="icon-btn icon-btn--glass nav-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="site-nav">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
       </div>
     </header>
 
-    <!-- Hero Section -->
-    <section
-      id="home"
-      class="relative h-screen min-h-screen flex items-center justify-start overflow-hidden"
-    >
-      <!-- Background Image -->
-      <div class="absolute inset-0">
-        <img
-          src="img/hero-strength.png?v=20261028"
-          alt="Hero Background"
-          class="w-full h-full object-cover"
-        />
-        <div
-          class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/40"
-        ></div>
-      </div>
-
-      <!-- Floating Hearts Animation -->
-      <div class="absolute inset-0 opacity-10">
-        <div class="absolute top-10 left-10 text-white text-6xl animate-pulse">
-          <span class="material-symbols-outlined text-6xl fill-heart"
-            >favorite</span
-          >
+    <main id="main">
+      <!-- 2. Hero -->
+      <section class="hero" aria-labelledby="hero-title">
+        <img class="hero__photo" src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=1800&q=80" alt="" width="1800" height="1200" fetchpriority="high" />
+        <h1 class="hero__title" id="hero-title"><span aria-hidden="true">BỨT PHÁ</span><span class="sr-only">Bứt phá cùng GymHeart</span></h1>
+        <ul class="hero__tags" aria-label="Thông tin nhanh">
+          <li>Mở cửa<br />5:30–22:00</li>
+          <li id="hero-sessions">Lớp tập<br />mỗi ngày</li>
+          <li>Tập thử<br />miễn phí</li>
+        </ul>
+        <div class="hero__bottom">
+          <p class="hero__lead">Phòng gym cho sự<br />tiến bộ <em>thật</em></p>
+          <a class="btn btn--white btn--lg" href="auth.html">Tập thử miễn phí
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
         </div>
-        <div
-          class="absolute bottom-20 right-20 text-white text-8xl animate-pulse"
-          style="animation-delay: 1s"
-        >
-          <span class="material-symbols-outlined text-8xl fill-heart"
-            >favorite</span
-          >
-        </div>
-        <div
-          class="absolute top-1/2 left-1/3 text-white text-5xl animate-pulse"
-          style="animation-delay: 0.5s"
-        >
-          <span class="material-symbols-outlined text-5xl fill-heart"
-            >favorite</span
-          >
-        </div>
-      </div>
-
-      <div class="w-full max-w-[1200px] px-4 sm:px-10 py-20 relative z-10">
-        <div class="max-w-none text-left ml-2 sm:ml-4 md:ml-6">
-          <div
-            class="inline-block px-4 py-2 bg-primary/20 backdrop-blur-sm rounded-full mb-8 border border-primary/40"
-          >
-            <span class="text-white text-sm font-semibold">
-              Chào mừng bạn đến với GymHeart</span
-            >
+        <aside class="glass-card" aria-label="Đánh giá hội viên">
+          <div>
+            <p class="glass-card__num">4.9/5</p>
+            <div class="glass-card__dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <p class="glass-card__cap">Điểm đánh giá trung bình từ hội viên GymHeart</p>
           </div>
+          <img src="img/csvc/huanluyenvien.webp" alt="Huấn luyện viên GymHeart" width="200" height="240" />
+        </aside>
+      </section>
 
-          <h1 class="mb-8">
-            <span
-              class="block whitespace-nowrap text-[3rem] md:text-[4.95rem] font-black text-white mb-4 leading-tight" style="color:#fffdf7!important"
-            >
-              Thay Đổi Bản Thân
-            </span>
-            <span
-              class="block whitespace-nowrap text-[3rem] md:text-[4.95rem] font-black text-primary leading-tight" style="color:#fffdf7!important"
-            >
-              Mỗi Ngày Một Chút
-            </span>
-          </h1>
-
-          <p
-            class="text-lg md:text-xl text-white/90 mb-10 max-w-2xl leading-relaxed" style="color:#fffdf7!important;text-shadow:0 2px 8px rgba(0,0,0,.9)"
-          >
-            Chúng tôi cung cấp lộ trình tập luyện cá nhân hóa, huấn luyện viên
-            chuyên nghiệp và cơ sở vật chất hiện đại nhất.
-          </p>
-          <div class="flex gap-4 flex-wrap">
-            <button
-              onclick="window.location.href = 'auth.html'"
-              class="px-8 py-4 bg-primary text-white rounded-lg font-bold text-lg shadow-2xl hover:shadow-pink-500/50 hover:scale-105 transition-all"
-            >
-              Bắt Đầu Ngay
-            </button>
-            <button
-              onclick="window.location.href = 'services.html'"
-              class="px-8 py-4 bg-white/10 backdrop-blur-md text-white rounded-lg font-bold text-lg border-2 border-white/50 hover:bg-white/20 transition-all"
-            >
-              Xem Khóa Học
-            </button>
-          </div>
-
-          <!-- Quick Stats -->
-          <div
-            class="inline-grid grid-cols-3 gap-x-8 md:gap-x-10 gap-y-2 mt-12 pt-8 border-t border-white/20"
-          >
-            <div>
-              <div class="text-xl md:text-2xl font-black text-white mb-1">
-                500+
-              </div>
-              <div class="text-white/70 text-[11px] md:text-xs">Học viên</div>
-            </div>
-            <div>
-              <div class="text-xl md:text-2xl font-black text-white mb-1">
-                20+
-              </div>
-              <div class="text-white/70 text-[11px] md:text-xs">HLV Pro</div>
-            </div>
-            <div>
-              <div class="text-xl md:text-2xl font-black text-white mb-1">
-                15+
-              </div>
-              <div class="text-white/70 text-[11px] md:text-xs">Khóa học</div>
-            </div>
+      <!-- 3. Intro -->
+      <section class="intro panel" id="about" aria-labelledby="intro-title">
+        <figure class="intro__media" data-reveal>
+          <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1200&q=80" alt="Hội viên tập kéo cáp tại GymHeart" width="1200" height="800" loading="lazy" />
+          <figcaption class="glass-tag"><strong>Từ 2019</strong><span>123 Đường Láng, Hà Nội</span></figcaption>
+        </figure>
+        <div class="intro__body">
+          <h2 class="sr-only" id="intro-title">Giới thiệu GymHeart</h2>
+          <p class="intro__text" data-fill>Một câu lạc bộ sức mạnh và thể lực, nơi mỗi buổi tập đều có huấn luyện viên kèm, mỗi lần nâng tạ đều được ghi lại, và mỗi hội viên đều tập có mục đích.</p>
+          <ol class="points">
+            <li data-reveal><span class="points__n">01</span><div><h3>Có HLV, không đông đúc</h3><p>Mỗi lớp giới hạn số người, sàn tập luôn có người theo dõi tư thế của bạn ở từng động tác.</p></div></li>
+            <li data-reveal><span class="points__n">02</span><div><h3>Tiến bộ nhìn thấy được</h3><p>Đo chỉ số hằng tháng và nhật ký buổi tập cho bạn biết chính xác điều gì đang tốt lên.</p></div></li>
+            <li data-reveal><span class="points__n">03</span><div><h3>Mở cửa khi bạn rảnh</h3><p>Mở cửa 5:30–22:00 mỗi ngày, lớp có HLV từ sáng sớm tới tối muộn.</p></div></li>
+          </ol>
+          <div class="stats">
+            <div class="stat stat--accent" data-reveal><p class="stat__num">15+</p><p class="stat__cap">huy chương thi đấu của học viên và HLV</p></div>
+            <div class="stat" data-reveal><p class="stat__num">4.9/5</p><p class="stat__cap">điểm hài lòng từ hội viên</p></div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Gallery Showcase -->
-    <section class="bg-white py-20">
-      <div class="max-w-[1400px] mx-auto px-4 sm:px-10">
-        <div class="text-center mb-12">
-          <h2 class="text-4xl font-black text-[#1c0d11] mb-4">
-            Không Gian Tập Luyện Đẳng Cấp
-          </h2>
-          <p class="text-[#9c495e] text-lg">
-            Cơ sở vật chất hiện đại - Thiết bị cao cấp - Môi trường chuyên
-            nghiệp
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <!-- Large Featured Image -->
-          <div
-            class="md:col-span-2 md:row-span-2 relative h-[400px] rounded-2xl overflow-hidden group shadow-2xl"
-          >
-            <img
-              src="img/csvc/thietbi1.jpg"
-              alt="Main Gym"
-              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-            />
-            <div
-              class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-6"
-            >
-              <div class="text-white">
-                <h3 class="text-2xl font-black mb-2">Phòng Tập Chính</h3>
-                <p class="text-white/80">Diện tích 500m² với đầy đủ thiết bị</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Small Images -->
-          <div
-            class="relative h-[195px] rounded-2xl overflow-hidden group shadow-xl"
-          >
-            <img
-              src="img/csvc/thietbi1.jpg"
-              alt="Thiết bị hiện đại"
-              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-            />
-            <div
-              class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4"
-            >
-              <p class="text-white font-bold">Thiết Bị Hiện Đại</p>
-            </div>
-          </div>
-
-          <div
-            class="relative h-[195px] rounded-2xl overflow-hidden group shadow-xl"
-          >
-            <img
-              src="img/csvc/thietbi2.webp"
-              alt="Tập luyện"
-              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-            />
-            <div
-              class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4"
-            >
-              <p class="text-white font-bold">Khu Tập Luyện</p>
-            </div>
-          </div>
-
-          <div
-            class="relative h-[195px] rounded-2xl overflow-hidden group shadow-xl"
-          >
-            <img
-              src="img/csvc/huanluyenvien.webp"
-              alt="Huấn luyện viên"
-              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-            />
-            <div
-              class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4"
-            >
-              <p class="text-white font-bold">Huấn Luyện Viên</p>
-            </div>
-          </div>
-
-          <div
-            class="relative h-[195px] rounded-2xl overflow-hidden group shadow-xl"
-          >
-            <img
-              src="img/csvc/lophoc.jpg"
-              alt="Lớp học"
-              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-            />
-            <div
-              class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4"
-            >
-              <p class="text-white font-bold">Lớp Học Chuyên Biệt</p>
-            </div>
+      <!-- 4. Coaches -->
+      <section class="coaches" id="coaches" aria-labelledby="coaches-title" hidden>
+        <p class="eyebrow">Đội ngũ huấn luyện viên</p>
+        <div class="coach-wrap">
+          <h2 class="coaches__title" id="coaches-title"><span>Tận tâm ·</span> <span class="muted">Chuyên môn</span></h2>
+          <div class="coach-stage">
+            <div class="coach-deck" id="coach-deck" aria-live="polite"></div>
           </div>
         </div>
-
-        <div class="text-center mt-12">
-          <button
-            onclick="window.location.href = 'facilities.html'"
-            class="px-8 py-4 bg-primary text-white rounded-lg font-bold text-lg hover:shadow-xl hover:scale-105 transition-all"
-          >
-            Khám Phá Cơ Sở Vật Chất →
+        <div class="coach-nav">
+          <button class="icon-btn icon-btn--line" type="button" data-coach="-1" aria-label="Huấn luyện viên trước">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <a class="link-arrow" href="coaches.html">Xem tất cả HLV</a>
+          <button class="icon-btn icon-btn--ink" type="button" data-coach="1" aria-label="Huấn luyện viên tiếp theo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Features Section -->
-    <section id="features" class="py-20 bg-background-light">
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-10">
-        <div class="text-center mb-16">
-          <h2 class="text-4xl font-black text-[#1c0d11] mb-4">
-            Tại Sao Chọn GymHeart?
-          </h2>
-          <p class="text-[#9c495e] text-lg">
-            Những lợi ích vượt trội khi tập luyện cùng chúng tôi
-          </p>
+      <!-- 5. Facilities -->
+      <section class="facilities panel" id="facilities" aria-labelledby="fac-title">
+        <div class="facilities__head" data-reveal>
+          <h2 class="h2" id="fac-title">Tham quan <span class="muted nowrap">cơ sở</span></h2>
+          <p class="lede">Sàn tạ tự do, khu máy hiện đại, phòng lớp nhóm và khu phục hồi. Mọi thứ bạn cần để tập không giới hạn.</p>
+          <div class="facilities__ctrl">
+            <button class="icon-btn icon-btn--line" type="button" data-strip="-1" aria-label="Ảnh trước">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="icon-btn icon-btn--ink" type="button" data-strip="1" aria-label="Ảnh tiếp theo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <a class="btn btn--ink" href="facilities.html">Xem cơ sở vật chất</a>
+          </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div
-            class="bg-white rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all group"
-          >
-            <div class="h-48 overflow-hidden">
-              <img
-                src="img/csvc/huanluyenvien.webp"
-                alt="Huấn luyện viên"
-                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-              />
-            </div>
-            <div class="p-8">
-              <div
-                class="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center mb-4"
-              >
-                <span class="material-symbols-outlined text-3xl text-primary"
-                  >psychology</span
-                >
-              </div>
-              <h3 class="text-xl font-bold mb-3 text-[#1c0d11]">
-                Lộ Trình Cá Nhân Hóa
-              </h3>
-              <p class="text-[#9c495e] mb-4">
-                Chương trình tập luyện được thiết kế riêng cho mục tiêu và thể
-                trạng của bạn.
-              </p>
-              <ul class="space-y-2 text-sm text-[#9c495e]">
-                <li class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-sm text-primary"
-                    >check_circle</span
-                  >
-                  <span>Đánh giá thể trạng miễn phí</span>
-                </li>
-                <li class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-sm text-primary"
-                    >check_circle</span
-                  >
-                  <span>Lộ trình tập riêng biệt</span>
-                </li>
-              </ul>
-            </div>
-          </div>
+        <ul class="strip" id="fac-strip" aria-label="Ảnh cơ sở vật chất">
+          <li class="tile"><img src="img/csvc/Thiet-ke-phong-gym-chuyen-nghiep-mang-lai-su-uy-tin-cho-co-so-kinh-doanh.jpg" alt="Toàn cảnh sàn tập GymHeart" width="2048" height="1365" loading="lazy" /><span class="tile__tag">Sàn tập chính</span></li>
+          <li class="tile"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200" alt="Khu tạ tự do với giá tạ đơn" width="1200" height="800" loading="lazy" /><span class="tile__tag">Tạ tự do</span></li>
+          <li class="tile"><img src="img/csvc/lophoc.jpg" alt="Phòng lớp tập nhóm" width="450" height="300" loading="lazy" /><span class="tile__tag">Lớp nhóm</span></li>
+          <li class="tile"><img src="img/csvc/thietbi2.webp" alt="Khu máy tập cardio" width="243" height="243" loading="lazy" /><span class="tile__tag">Khu cardio</span></li>
+          <li class="tile"><img src="img/csvc/OIP.jpg" alt="Khu máy tập sức mạnh" width="250" height="175" loading="lazy" /><span class="tile__tag">Khu máy</span></li>
+        </ul>
+      </section>
 
-          <div
-            class="bg-white rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all group"
-          >
-            <div class="h-48 overflow-hidden">
-              <img
-                src="img/csvc/thietbi1.jpg"
-                alt="Thiết bị hiện đại"
-                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-              />
-            </div>
-            <div class="p-8">
-              <div
-                class="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center mb-4"
-              >
-                <span class="material-symbols-outlined text-3xl text-primary"
-                  >fitness_center</span
-                >
-              </div>
-              <h3 class="text-xl font-bold mb-3 text-[#1c0d11]">
-                Thiết Bị Hiện Đại
-              </h3>
-              <p class="text-[#9c495e] mb-4">
-                Trang thiết bị cao cấp từ các thương hiệu hàng đầu thế giới.
-              </p>
-              <ul class="space-y-2 text-sm text-[#9c495e]">
-                <li class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-sm text-primary"
-                    >check_circle</span
-                  >
-                  <span>Technogym & Life Fitness</span>
-                </li>
-                <li class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-sm text-primary"
-                    >check_circle</span
-                  >
-                  <span>Máy tập trị giá hàng tỷ</span>
-                </li>
-              </ul>
-            </div>
+      <!-- 6. Schedule -->
+      <section class="schedule wrap" id="schedule" aria-labelledby="sch-title" hidden>
+        <div class="sec-head" data-reveal>
+          <div>
+            <p class="eyebrow">Lịch tập</p>
+            <h2 class="h2" id="sch-title">Chọn giờ của bạn, <span class="muted">rồi làm chủ nó</span></h2>
           </div>
+          <p class="lede" id="sch-lede">Lớp nhỏ, có HLV kèm, để mỗi lần tập đều có người để mắt.</p>
+        </div>
+        <div class="days" id="days" role="group" aria-label="Chọn ngày"></div>
+        <div class="rows" id="rows" aria-live="polite"></div>
+      </section>
 
-          <div
-            class="bg-white rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all group"
-          >
-            <div class="h-48 overflow-hidden">
-              <img
-                src="img/csvc/lophoc.jpg"
-                alt="Lớp học chuyên biệt"
-                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-              />
+      <!-- 7. Pricing -->
+      <section class="pricing wrap" id="pricing" aria-labelledby="price-title" hidden>
+        <div class="sec-head" data-reveal>
+          <div>
+            <p class="eyebrow">Bảng giá</p>
+            <h2 class="h2" id="price-title">Chọn gói, <span class="muted">bắt đầu hôm nay</span></h2>
+          </div>
+          <p class="lede">Mỗi gói là một lộ trình có HLV. Xem lộ trình từng buổi trước khi đăng ký.</p>
+        </div>
+        <div class="plans" id="plans"></div>
+      </section>
+
+      <!-- 8. Location -->
+      <section class="location wrap" id="location" aria-labelledby="loc-title">
+        <div class="sec-head" data-reveal>
+          <div>
+            <p class="eyebrow">Địa chỉ</p>
+            <h2 class="h2" id="loc-title">Một địa chỉ, <span class="muted">mọi mục tiêu</span></h2>
+          </div>
+          <p class="lede">Ngay trung tâm Đống Đa, gần các tuyến xe buýt và có chỗ gửi xe máy miễn phí cho hội viên.</p>
+        </div>
+        <div class="loc-grid">
+          <ul class="loc-list" data-reveal>
+            <li><span class="loc-list__n">01</span><div><h3>Địa chỉ</h3><p>123 Đường Láng, Đống Đa, Hà Nội</p></div>
+              <a class="icon-btn icon-btn--ink" href="https://www.google.com/maps/dir/?api=1&destination=123+%C4%90%C6%B0%E1%BB%9Dng+L%C3%A1ng%2C+%C4%90%E1%BB%91ng+%C4%90a%2C+H%C3%A0+N%E1%BB%99i" target="_blank" rel="noopener" aria-label="Chỉ đường tới GymHeart (mở tab mới)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+            <li><span class="loc-list__n">02</span><div><h3>Hotline</h3><p>0900 000 000</p></div>
+              <a class="icon-btn icon-btn--line" href="tel:0900000000" aria-label="Gọi hotline 0900 000 000"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+            <li><span class="loc-list__n">03</span><div><h3>Giờ mở cửa</h3><p>5:30–22:00 mỗi ngày, kể cả lễ</p></div>
+              <a class="icon-btn icon-btn--line" href="#schedule" aria-label="Xem lịch tập"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          </ul>
+          <div class="map-card" data-reveal>
+            <div class="map">
+              <iframe title="Bản đồ GymHeart, 123 Đường Láng, Đống Đa, Hà Nội" src="https://www.google.com/maps?q=123+%C4%90%C6%B0%E1%BB%9Dng+L%C3%A1ng,+%C4%90%E1%BB%91ng+%C4%90a,+H%C3%A0+N%E1%BB%99i&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <span class="map__tint" aria-hidden="true"></span>
+              <span class="map__badge">GymHeart · Đống Đa</span>
+              <a class="btn btn--white map__go" href="https://www.google.com/maps/dir/?api=1&destination=123+%C4%90%C6%B0%E1%BB%9Dng+L%C3%A1ng%2C+%C4%90%E1%BB%91ng+%C4%90a%2C+H%C3%A0+N%E1%BB%99i" target="_blank" rel="noopener">Chỉ đường</a>
             </div>
-            <div class="p-8">
-              <div
-                class="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center mb-4"
-              >
-                <span class="material-symbols-outlined text-3xl text-primary"
-                  >groups</span
-                >
-              </div>
-              <h3 class="text-xl font-bold mb-3 text-[#1c0d11]">
-                Huấn Luyện Viên Pro
-              </h3>
-              <p class="text-[#9c495e] mb-4">
-                Đội ngũ HLV giàu kinh nghiệm, nhiệt tình và tận tâm với học
-                viên.
-              </p>
-              <ul class="space-y-2 text-sm text-[#9c495e]">
-                <li class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-sm text-primary"
-                    >check_circle</span
-                  >
-                  <span>Chứng chỉ quốc tế</span>
-                </li>
-                <li class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-sm text-primary"
-                    >check_circle</span
-                  >
-                  <span>Hỗ trợ 24/7</span>
-                </li>
-              </ul>
+            <div class="map-card__info">
+              <h3>GymHeart Đống Đa</h3>
+              <dl>
+                <div><dt>Địa chỉ</dt><dd>123 Đường Láng, Đống Đa, Hà Nội</dd></div>
+                <div><dt>Giờ mở cửa</dt><dd>5:30–22:00 mỗi ngày</dd></div>
+                <div><dt>Hotline</dt><dd>0900 000 000</dd></div>
+              </dl>
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- 9. CTA -->
+      <section class="cta" aria-labelledby="cta-title">
+        <h2 class="cta__title" id="cta-title">BUỔI ĐẦU<br />TIÊN<br />MIỄN PHÍ</h2>
+        <div class="cta__side">
+          <p>Một buổi tập trọn vẹn với HLV, đánh giá thể trạng và gợi ý lộ trình riêng cho bạn. Không cần thẻ thanh toán.</p>
+          <a class="btn btn--white btn--lg" href="auth.html">Nhận buổi tập thử</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <div class="footer__grid">
+        <div>
+          <a class="brand brand--ink" href="index.html"><svg class="brand__mark" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 3h28l-4 5H6zM8 11h18l-4 5H12zM13 19h8l-4 5z" fill="currentColor"/></svg><span>GymHeart</span></a>
+          <p class="footer__about">Câu lạc bộ sức mạnh và thể lực cho những người thật sự đến tập.</p>
+        </div>
+        <div><h3>Ghé thăm</h3><p>123 Đường Láng<br />Đống Đa, Hà Nội</p></div>
+        <div><h3>Giờ mở cửa</h3><p>5:30–22:00 mỗi ngày<br />Hotline 0900 000 000</p></div>
+        <div><h3>Khám phá</h3><ul><li><a href="facilities.html">Cơ sở vật chất</a></li><li><a href="coaches.html">Huấn luyện viên</a></li><li><a href="services.html">Dịch vụ</a></li></ul></div>
       </div>
-    </section>
+      <div class="footer__bar"><p>© 2026 GymHeart</p><a href="auth.html">Đăng nhập hội viên</a></div>
+    </footer>
 
-    <!-- Courses Section -->
-    <section id="courses" class="py-20 bg-white">
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-10">
-        <div class="text-center mb-16">
-          <h2 class="text-4xl font-black text-[#1c0d11] mb-4">
-            Khóa Học Phổ Biến
-          </h2>
-          <p class="text-[#9c495e] text-lg">
-            Lựa chọn khóa học phù hợp với mục tiêu của bạn
-          </p>
-        </div>
-
-        <!-- Loading state -->
-        <div id="courses-loading" class="text-center py-12">
-          <div
-            class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary"
-          ></div>
-          <p class="mt-4 text-[#9c495e]">Đang tải khóa học...</p>
-        </div>
-
-        <!-- Courses grid -->
-        <div
-          id="courses-grid"
-          class="hidden grid grid-cols-1 md:grid-cols-3 gap-8"
-        >
-          <!-- Courses will be loaded here dynamically by JavaScript -->
-        </div>
-      </div>
-    </section>
-
-    <!-- Course Roadmap Modal -->
-    <div
-      id="roadmap-modal"
-      class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"
-    >
-      <div
-        class="bg-white rounded-xl max-w-3xl w-full max-h-[90vh] overflow-hidden"
-      >
-        <div
-          class="p-6 border-b border-[#f4e7ea] flex items-center justify-between"
-        >
-          <h3 id="modal-course-title" class="text-2xl font-bold text-[#1c0d11]">
-            Lộ trình học tập
-          </h3>
-          <button
-            onclick="closeRoadmapModal()"
-            class="text-[#9c495e] hover:text-primary transition-colors"
-          >
-            <span class="material-symbols-outlined text-3xl">close</span>
+    <!-- Roadmap modal -->
+    <div id="roadmap-modal" class="modal" hidden>
+      <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modal-course-title">
+        <div class="modal__head">
+          <h3 id="modal-course-title">Lộ trình học tập</h3>
+          <button class="icon-btn icon-btn--line" type="button" data-close aria-label="Đóng lộ trình">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           </button>
         </div>
-        <div class="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
-          <div id="roadmap-loading" class="text-center py-8">
-            <div
-              class="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-primary"
-            ></div>
-            <p class="mt-4 text-[#9c495e]">Đang tải lộ trình học tập...</p>
-          </div>
-          <div id="roadmap-content" class="hidden space-y-4">
-            <!-- Lessons will be loaded here -->
-          </div>
-          <div id="roadmap-empty" class="hidden text-center py-8">
-            <span class="material-symbols-outlined text-6xl text-[#9c495e] mb-4"
-              >book</span
-            >
-            <p class="text-[#9c495e]">
-              Chưa có lộ trình học tập cho khóa học này.
-            </p>
-          </div>
+        <div class="modal__body">
+          <div id="roadmap-loading" class="modal__state"><span class="spinner" aria-hidden="true"></span><p>Đang tải lộ trình học tập...</p></div>
+          <ol id="roadmap-content" class="lessons" hidden></ol>
+          <div id="roadmap-empty" class="modal__state" hidden><p>Chưa có lộ trình học tập cho khóa học này.</p></div>
         </div>
       </div>
     </div>
 
-    <!-- Community Section - Cộng đồng -->
-    <section id="community" class="py-20 bg-background-light">
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-10">
-        <div class="text-center mb-12">
-          <h2 class="text-4xl font-black text-[#1c0d11] mb-4">
-            Cộng Đồng GymHeart
-          </h2>
-          <p class="text-[#9c495e] text-lg">
-            Kết nối với hàng nghìn thành viên nhiệt huyết
-          </p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-          <!-- Testimonial 1 -->
-          <div class="bg-white rounded-xl p-8 shadow-lg">
-            <div class="flex items-center gap-4 mb-4">
-              <img
-                src="https://ui-avatars.com/api/?name=Lan+Anh&background=1b232b&color=c6f052&size=100"
-                class="w-16 h-16 rounded-full"
-              />
-              <div>
-                <h4 class="font-bold">Phạm Thị Lan Anh</h4>
-                <p class="text-sm text-[#9c495e]">Học viên 6 tháng</p>
-              </div>
-            </div>
-            <p class="text-[#9c495e]">
-              "Tôi đã giảm được 12kg trong 4 tháng nhờ lộ trình tập của coach
-              Nam. Cảm ơn GymHeart đã thay đổi cuộc sống của tôi!"
-            </p>
-            <div class="flex gap-1 mt-4 text-primary">
-              <span class="material-symbols-outlined fill-heart">star</span>
-              <span class="material-symbols-outlined fill-heart">star</span>
-              <span class="material-symbols-outlined fill-heart">star</span>
-              <span class="material-symbols-outlined fill-heart">star</span>
-              <span class="material-symbols-outlined fill-heart">star</span>
-            </div>
-          </div>
-          <!-- Testimonial 2 -->
-          <div class="bg-white rounded-xl p-8 shadow-lg">
-            <div class="flex items-center gap-4 mb-4">
-              <img
-                src="https://ui-avatars.com/api/?name=Minh+Tuan&background=1b232b&color=c6f052&size=100"
-                class="w-16 h-16 rounded-full"
-              />
-              <div>
-                <h4 class="font-bold">Nguyễn Minh Tuấn</h4>
-                <p class="text-sm text-[#9c495e]">Học viên 1 năm</p>
-              </div>
-            </div>
-            <p class="text-[#9c495e]">
-              "Môi trường tập luyện chuyên nghiệp, cộng đồng thân thiện. Cơ sở
-              vật chất hiện đại bậc nhất Hà Nội!"
-            </p>
-            <div class="flex gap-1 mt-4 text-primary">
-              <span class="material-symbols-outlined fill-heart">star</span>
-              <span class="material-symbols-outlined fill-heart">star</span>
-              <span class="material-symbols-outlined fill-heart">star</span>
-              <span class="material-symbols-outlined fill-heart">star</span>
-              <span class="material-symbols-outlined fill-heart">star</span>
-            </div>
-          </div>
-        </div>
-        <!-- Social Proof -->
-        <div class="text-center">
-          <p class="text-[#9c495e] mb-4">Theo dõi chúng tôi trên mạng xã hội</p>
-          <div class="flex gap-4 justify-center">
-            <button
-              class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center hover:scale-110 transition-all"
-            >
-              <span class="material-symbols-outlined">thumb_up</span>
-            </button>
-            <button
-              class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center hover:scale-110 transition-all"
-            >
-              <span class="material-symbols-outlined">photo_camera</span>
-            </button>
-            <button
-              class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center hover:scale-110 transition-all"
-            >
-              <span class="material-symbols-outlined">play_circle</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact Section - Liên hệ -->
-    <section id="contact" class="py-20 bg-white">
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-10">
-        <div class="text-center mb-12">
-          <h2 class="text-4xl font-black text-[#1c0d11] mb-4">
-            Liên Hệ Với Chúng Tôi
-          </h2>
-          <p class="text-[#9c495e] text-lg">
-            Chúng tôi luôn sẵn sàng hỗ trợ bạn
-          </p>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-          <!-- Contact Info -->
-          <div class="space-y-6">
-            <div class="flex items-start gap-4">
-              <div class="text-primary text-3xl">
-                <span class="material-symbols-outlined text-3xl"
-                  >location_on</span
-                >
-              </div>
-              <div>
-                <h3 class="font-bold text-lg mb-1">Địa chỉ</h3>
-                <p class="text-[#9c495e]">
-                  123 Đường ABC, Quận Cầu Giấy, Hà Nội
-                </p>
-              </div>
-            </div>
-            <div class="flex items-start gap-4">
-              <div class="text-primary text-3xl">
-                <span class="material-symbols-outlined text-3xl">call</span>
-              </div>
-              <div>
-                <h3 class="font-bold text-lg mb-1">Điện thoại</h3>
-                <p class="text-[#9c495e]">
-                  Hotline: 0901 234 567<br />
-                  Zalo: 0907 654 321
-                </p>
-              </div>
-            </div>
-            <div class="flex items-start gap-4">
-              <div class="text-primary text-3xl">
-                <span class="material-symbols-outlined text-3xl">mail</span>
-              </div>
-              <div>
-                <h3 class="font-bold text-lg mb-1">Email</h3>
-                <p class="text-[#9c495e]">
-                  info@gymheart.com<br />
-                  support@gymheart.com
-                </p>
-              </div>
-            </div>
-            <div class="flex items-start gap-4">
-              <div class="text-primary text-3xl">
-                <span class="material-symbols-outlined text-3xl">schedule</span>
-              </div>
-              <div>
-                <h3 class="font-bold text-lg mb-1">Giờ mở cửa</h3>
-                <p class="text-[#9c495e]">
-                  Thứ 2 - Thứ 6: 5:30 AM - 10:00 PM<br />
-                  Thứ 7 - Chủ Nhật: 6:00 AM - 9:00 PM
-                </p>
-              </div>
-            </div>
-          </div>
-          <!-- Contact Form -->
-          <div class="bg-background-light rounded-xl p-8">
-            <form class="space-y-4">
-              <div>
-                <label class="block text-sm font-semibold mb-2"
-                  >Họ và tên</label
-                >
-                <input
-                  type="text"
-                  class="w-full px-4 py-3 rounded-lg border border-[#f4e7ea] bg-white focus:outline-none focus:ring-2 focus:ring-primary"
-                  placeholder="Nhập họ và tên"
-                />
-              </div>
-              <div>
-                <label class="block text-sm font-semibold mb-2">Email</label>
-                <input
-                  type="email"
-                  class="w-full px-4 py-3 rounded-lg border border-[#f4e7ea] bg-white focus:outline-none focus:ring-2 focus:ring-primary"
-                  placeholder="Nhập email"
-                />
-              </div>
-              <div>
-                <label class="block text-sm font-semibold mb-2"
-                  >Số điện thoại</label
-                >
-                <input
-                  type="tel"
-                  class="w-full px-4 py-3 rounded-lg border border-[#f4e7ea] bg-white focus:outline-none focus:ring-2 focus:ring-primary"
-                  placeholder="Nhập số điện thoại"
-                />
-              </div>
-              <div>
-                <label class="block text-sm font-semibold mb-2">Nội dung</label>
-                <textarea
-                  rows="4"
-                  class="w-full px-4 py-3 rounded-lg border border-[#f4e7ea] bg-white focus:outline-none focus:ring-2 focus:ring-primary"
-                  placeholder="Nhập nội dung cần tư vấn"
-                ></textarea>
-              </div>
-              <button
-                type="submit"
-                class="w-full py-4 bg-primary text-white rounded-lg font-bold hover:bg-opacity-90 transition-all"
-              >
-                Gửi Yêu Cầu
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CTA Section -->
-    <section class="py-20 bg-primary">
-      <div class="max-w-[1200px] mx-auto px-4 sm:px-10 text-center">
-        <h2 class="text-4xl md:text-5xl font-black text-white mb-6">
-          Sẵn Sàng Thay Đổi?
-        </h2>
-        <p class="text-xl text-white/90 mb-8">
-          Đăng ký ngay hôm nay để nhận ưu đãi đặc biệt cho học viên mới!
-        </p>
-        <button
-          onclick="window.location.href = 'auth.html'"
-          class="px-10 py-5 bg-white text-primary rounded-lg font-black text-xl shadow-2xl hover:scale-105 transition-all"
-        >
-          Đăng Ký Ngay
-        </button>
-      </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="w-full py-8 border-t border-[#f4e7ea] bg-white">
-      <div
-        class="max-w-[1200px] mx-auto px-10 flex flex-col md:flex-row justify-between items-center gap-4"
-      >
-        <div class="flex items-center gap-2 opacity-70">
-          <span class="material-symbols-outlined text-primary fill-heart"
-            >favorite</span
-          >
-          <span class="text-sm font-medium"
-            >© 2026 GymHeart Fitness. All rights reserved.</span
-          >
-        </div>
-        <div class="flex gap-6 text-sm text-[#9c495e] font-medium">
-          <a class="hover:text-primary transition-colors" href="#"
-            >Điều khoản</a
-          >
-          <a class="hover:text-primary transition-colors" href="#">Bảo mật</a>
-          <a class="hover:text-primary transition-colors" href="#">Liên hệ</a>
-        </div>
-      </div>
-    </footer>
-
-    <!-- Supabase Integration -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js"></script>
-    <script>
-      // Format currency
-      function formatCurrency(amount) {
-        return new Intl.NumberFormat("vi-VN", {
-          style: "currency",
-          currency: "VND",
-        }).format(amount);
-      }
-
-      // Get level badge
-      function getLevelBadge(level) {
-        const badges = {
-          beginner:
-            '<span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-semibold">Mới bắt đầu</span>',
-          intermediate:
-            '<span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full font-semibold">Trung cấp</span>',
-          advanced:
-            '<span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full font-semibold">Nâng cao</span>',
-          all_levels:
-            '<span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full font-semibold">Mọi cấp độ</span>',
-        };
-        return badges[level] || badges.all_levels;
-      }
-
-      // Load courses from database
-      async function loadCourses() {
-        const coursesLoading = document.getElementById("courses-loading");
-        const coursesGrid = document.getElementById("courses-grid");
-
-        try {
-          const { data: courses, error } = await supabaseClient
-            .from("courses")
-            .select("*")
-            .eq("is_active", true)
-            .order("course_name")
-            .limit(6);
-
-          if (error) throw error;
-
-          if (courses && courses.length > 0) {
-            coursesGrid.innerHTML = courses
-              .map(
-                (course) => `
-              <div class="bg-background-light rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all flex flex-col h-full">
-                <div class="h-48 overflow-hidden flex-shrink-0">
-                  <img src="${course.image_url || "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"}" 
-                       alt="${course.course_name}" 
-                       class="w-full h-full object-cover hover:scale-110 transition-transform duration-500">
-                </div>
-                <div class="p-6 flex flex-col flex-grow">
-                  <div class="flex items-start justify-between mb-3">
-                    <h3 class="text-xl font-bold flex-1 text-[#1c0d11]">${course.course_name}</h3>
-                  </div>
-                  <div class="flex items-center gap-2 mb-3">
-                    ${getLevelBadge(course.level)}
-                  </div>
-                  <p class="text-[#9c495e] text-sm mb-4 line-clamp-2">
-                    ${course.description || ""}
-                  </p>
-                  <div class="space-y-2 mb-4">
-                    <div class="flex items-center gap-2 text-sm text-[#9c495e]">
-                      <span class="material-symbols-outlined text-sm">schedule</span>
-                      <span>${course.duration_weeks} tuần</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-sm text-[#9c495e]">
-                      <span class="material-symbols-outlined text-sm">people</span>
-                      <span>${course.current_students}/${course.max_students} học viên</span>
-                    </div>
-                  </div>
-                  <div class="pt-4 border-t border-[#f4e7ea] space-y-3 mt-auto">
-                    <div class="text-primary text-2xl font-black mb-3">
-                      ${formatCurrency(course.price)}
-                    </div>
-                    <button
-                      onclick="showRoadmap('${course.id}', '${course.course_name}')"
-                      class="w-full px-4 py-2 bg-pink-50 text-primary border border-primary rounded-lg text-sm font-bold hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-2"
-                    >
-                      <span class="material-symbols-outlined text-sm">map</span>
-                      Xem lộ trình học
-                    </button>
-                    <button
-                      onclick="window.location.href = 'auth.html'"
-                      class="w-full px-4 py-3 bg-primary text-white rounded-lg font-bold hover:bg-opacity-90 transition-all"
-                    >
-                      Đăng ký
-                    </button>
-                  </div>
-                </div>
-              </div>
-            `,
-              )
-              .join("");
-
-            coursesLoading.classList.add("hidden");
-            coursesGrid.classList.remove("hidden");
-          } else {
-            coursesLoading.innerHTML =
-              '<p class="text-[#9c495e]">Chưa có khóa học nào</p>';
-          }
-        } catch (error) {
-          console.error("Error loading courses:", error);
-          document.getElementById("courses-loading").innerHTML =
-            '<p class="text-red-500">Lỗi tải khóa học. Vui lòng thử lại sau.</p>';
-        }
-      }
-
-      // Show course roadmap modal
-      async function showRoadmap(courseId, courseName) {
-        const modal = document.getElementById("roadmap-modal");
-        const modalTitle = document.getElementById("modal-course-title");
-        const loading = document.getElementById("roadmap-loading");
-        const content = document.getElementById("roadmap-content");
-        const empty = document.getElementById("roadmap-empty");
-
-        // Show modal
-        modal.classList.remove("hidden");
-        modalTitle.textContent = `Lộ trình: ${courseName}`;
-
-        // Reset states
-        loading.classList.remove("hidden");
-        content.classList.add("hidden");
-        empty.classList.add("hidden");
-
-        try {
-          const { data: lessons, error } = await supabaseClient
-            .from("course_lessons")
-            .select("*")
-            .eq("course_id", courseId)
-            .order("lesson_order");
-
-          if (error) throw error;
-
-          loading.classList.add("hidden");
-
-          if (lessons && lessons.length > 0) {
-            content.innerHTML = lessons
-              .map(
-                (lesson, index) => `
-              <div class="bg-background-light p-5 rounded-lg border border-[#f4e7ea] hover:border-primary transition-colors">
-                <div class="flex gap-4">
-                  <div class="flex-shrink-0">
-                    <div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg">
-                      ${lesson.lesson_order}
-                    </div>
-                  </div>
-                  <div class="flex-1">
-                    <h4 class="text-lg font-bold text-[#1c0d11] mb-2">${lesson.title}</h4>
-                    <p class="text-[#9c495e] text-sm mb-3">${lesson.content}</p>
-                    ${
-                      lesson.objectives
-                        ? `
-                      <div class="flex items-start gap-2 text-sm">
-                        <span class="material-symbols-outlined text-primary text-sm">check_circle</span>
-                        <span class="text-[#9c495e]"><strong>Mục tiêu:</strong> ${lesson.objectives}</span>
-                      </div>
-                    `
-                        : ""
-                    }
-                  </div>
-                </div>
-              </div>
-            `,
-              )
-              .join("");
-            content.classList.remove("hidden");
-          } else {
-            empty.classList.remove("hidden");
-          }
-        } catch (error) {
-          console.error("Error loading roadmap:", error);
-          loading.classList.add("hidden");
-          content.innerHTML = `
-            <div class="text-center py-8">
-              <p class="text-red-500">Không thể tải lộ trình học tập. Vui lòng thử lại sau.</p>
-            </div>
-          `;
-          content.classList.remove("hidden");
-        }
-      }
-
-      // Close roadmap modal
-      function closeRoadmapModal() {
-        document.getElementById("roadmap-modal").classList.add("hidden");
-      }
-
-      // Close modal when clicking outside
-      document.addEventListener("click", (e) => {
-        const modal = document.getElementById("roadmap-modal");
-        if (e.target === modal) {
-          closeRoadmapModal();
-        }
-      });
-
-      function setActiveNavItem() {
-        const navLinks = document.querySelectorAll("header nav a.nav-link");
-        const hash = (window.location.hash || "#home").toLowerCase();
-        const allowedHashLinks = ["#home", "#community", "#contact"];
-        const activeHash = allowedHashLinks.includes(hash) ? hash : "#home";
-
-        navLinks.forEach((link) => {
-          link.classList.remove("nav-link-active");
-          const href = (link.getAttribute("href") || "").toLowerCase();
-          if (href === activeHash) {
-            link.classList.add("nav-link-active");
-          }
-        });
-      }
-
-      window.addEventListener("hashchange", setActiveNavItem);
-
-      // Initialize when page loads
-      document.addEventListener("DOMContentLoaded", () => {
-        setActiveNavItem();
-        loadCourses();
-        initDarkMode();
-      });
-    </script>
-
-    <!-- ===================== LUXURY DARK MODE JS ===================== -->
+    <script type="module" src="js/home.mjs"></script>
   </body>
 </html>
