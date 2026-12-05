@@ -256,7 +256,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .row__title strong { display: block; font-size: 17px; font-weight: 500; }
 .row__title span, .row__coach { color: var(--h-ink-2); font-size: 14px; }
 .row__spots { font-size: 14px; font-weight: 600; }
-.row__spots.low { color: #B42318; }
+.row__spots.low { color: var(--h-ink); font-weight: 700; }
 .row .btn { min-height: 44px; padding: 0 18px; }
 .rows__empty { padding: clamp(40px, 5vw, 64px) 16px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; color: var(--h-ink-2); font-size: 15px; }
 .rows__empty svg { width: 44px; height: 44px; color: var(--h-accent); margin-bottom: 8px; }

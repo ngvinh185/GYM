@@ -37,8 +37,8 @@ html body h5,
 html body h6 {
   font-family: var(--font-display) !important;
   font-weight: 600 !important;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
@@ -743,16 +743,21 @@ html:root body section.bg-primary button {
   color: var(--color-accent-ink) !important;
 }
 
-/* Status / level badges */
-html:root body [class*="bg-yellow-100"],
-html:root body [class*="bg-red-100"],
+/* Status / level badges: blue always carries white text */
 html:root body [class*="bg-primary/"] {
   background: rgba(31, 69, 209, 0.12) !important;
   border-color: rgba(31, 69, 209, 0.35) !important;
 }
-html:root body :is([class*="bg-yellow-100"], [class*="bg-red-100"]),
-html:root body :is([class*="bg-yellow-100"], [class*="bg-red-100"]) * {
-  color: var(--color-accent) !important;
+html:root body :is([class*="bg-yellow-100"], [class*="bg-red-100"]):not(button, a),
+html:root body .rounded-full[class*="bg-primary/1"]:not(button, a) {
+  background: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+}
+html:root body :is([class*="bg-yellow-100"], [class*="bg-red-100"]):not(button, a),
+html:root body :is([class*="bg-yellow-100"], [class*="bg-red-100"]):not(button, a) *,
+html:root body .rounded-full[class*="bg-primary/1"]:not(button, a),
+html:root body .rounded-full[class*="bg-primary/1"]:not(button, a) * {
+  color: var(--color-accent-ink) !important;
 }
 
 /* Cards: subtle lift on hover */
@@ -862,4 +867,117 @@ html:root body :is(.hero-gradient, .heart-gradient) *:not(button, button *) {
 html:root body :is(.gender-option, label):has(input[type="radio"][name="gender"]:checked) {
   background: var(--color-accent-soft) !important;
   border-color: var(--color-accent) !important;
+}
+
+/* Layered important declarations take precedence over the legacy per-page
+   important utilities, including those injected by Tailwind at runtime. */
+@layer gym-theme {
+  body { letter-spacing: 0; line-height: 1.6 !important; }
+  :is(h1,h2,h3,h4,h5,h6) { letter-spacing: -.015em !important; line-height: 1.25 !important; }
+
+  :where(button, a.bg-primary) {
+    --control-bg: var(--color-card);
+    --control-fg: var(--color-ink);
+    --control-border: var(--color-ink);
+    --hover-bg: var(--color-ink);
+    --hover-fg: var(--color-card);
+    background: var(--control-bg) !important;
+    color: var(--control-fg) !important;
+    border: 1px solid var(--control-border) !important;
+    box-shadow: none !important;
+    min-height: 44px;
+  }
+  button:enabled:hover, a.bg-primary:hover {
+    background: var(--hover-bg) !important;
+    border-color: var(--hover-bg) !important;
+    color: var(--hover-fg) !important;
+  }
+  :where(button, a.bg-primary) :where(span, p, svg) {
+    background: transparent !important;
+    color: inherit !important;
+    text-shadow: none !important;
+  }
+  :is(button, a).bg-primary, button[type="submit"], #gh-chat-btn, #gh-chat-form .send {
+    --control-bg: var(--color-ink);
+    --control-fg: var(--color-card);
+    --hover-bg: var(--color-accent);
+  }
+
+  .cta-panel, .hero-gradient, .heart-gradient { background: var(--color-accent) !important; }
+  :is(.cta-panel, .hero-gradient, .heart-gradient) :is(h1,h2,h3,p,span):not(button *) {
+    color: var(--color-on-photo) !important;
+  }
+  :is(.cta-panel, .hero-gradient, .heart-gradient, #section-home > section:first-of-type) button {
+    --control-bg: var(--color-card);
+    --control-fg: var(--color-ink);
+    --control-border: var(--color-card);
+    --hover-bg: var(--color-paper);
+    --hover-fg: var(--color-ink);
+    text-shadow: none !important;
+  }
+  :is(.cta-panel, .hero-gradient, .heart-gradient, #section-home > section:first-of-type) :focus-visible {
+    outline-color: var(--color-on-photo) !important;
+  }
+  :is(#login-form, #signup-form) .relative > button, #gh-chat-head button {
+    --control-bg: transparent;
+    --control-border: transparent;
+    --hover-bg: var(--color-paper);
+    --hover-fg: var(--color-ink);
+  }
+
+  button[aria-pressed="true"],
+  :is(#tab-active, #tab-completed, #tab-pending).text-primary,
+  .header-icon, .gender-option:has(:checked), label:has(input[name="gender"]:checked) {
+    --control-bg: var(--color-ink);
+    --control-fg: var(--color-card);
+    --hover-bg: var(--color-ink);
+    background: var(--color-ink) !important;
+    color: var(--color-card) !important;
+  }
+  .header-icon { min-width: 44px; min-height: 44px; }
+  .material-symbols-outlined { font-family: "Material Symbols Outlined" !important; }
+  .header-icon .material-symbols-outlined { color: var(--color-card) !important; }
+  .header-icon :is(#cart-count, .bg-primary) {
+    background: var(--color-card) !important;
+    color: var(--color-ink) !important;
+    border-color: var(--color-ink) !important;
+  }
+  label:has(input[name="gender"]:checked) :not(input) { color: inherit !important; }
+  aside .sidebar-active { background: var(--color-accent) !important; color: var(--color-card) !important; }
+  aside .sidebar-active :is(p, span):not(.bg-primary) { background: transparent !important; color: inherit !important; }
+
+}
+
+@media (max-width: 48rem) {
+  .staff-dashboard { display: flex; flex-direction: column; height: 100dvh; }
+  .staff-dashboard > aside {
+    width: 100%; display: grid; grid-template-columns: 1fr auto;
+    align-items: center; border-bottom: 1px solid var(--color-rule);
+  }
+  .staff-dashboard > aside > :first-child { padding: 8px 16px; }
+  .staff-dashboard > aside > :last-child { grid-area: 1 / 2; padding: 6px 12px; border: 0; }
+  .staff-dashboard > aside > :last-child > div { display: none; }
+  .staff-dashboard .staff-nav {
+    grid-column: 1 / -1; display: flex; flex-direction: row;
+    min-width: 0; overflow-x: auto; padding: 4px 12px 8px;
+  }
+  .staff-nav > div { flex-shrink: 0; align-items: center; min-height: 44px; }
+  .staff-dashboard > main { min-width: 0; padding: 20px 16px; }
+  .staff-dashboard main .flex.justify-between { flex-wrap: wrap; gap: 8px; }
+
+  body:has(#cart-trigger) > div:first-child > header { position: relative !important; height: auto !important; padding: 8px; }
+  body:has(#cart-trigger) header > div { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  body:has(#cart-trigger) header > div > :first-child { display: contents; }
+  body:has(#cart-trigger) header > div > :last-child { grid-area: 1 / 2; }
+  body:has(#cart-trigger) header nav {
+    display: flex !important; grid-column: 1 / -1; overflow-x: auto; min-width: 0;
+    align-items: center; gap: 16px; white-space: nowrap;
+  }
+  body:has(#cart-trigger) header nav a { min-height: 44px; flex-shrink: 0; }
+  body:has(#cart-trigger) header h1 { font-size: 1.125rem; }
+  body:has(#cart-trigger) header button { margin-left: 0; white-space: nowrap; }
+  body:has(#cart-trigger) header > div > :last-child > div:last-child { gap: 4px; }
+  body:has(#cart-trigger) > div:first-child > main { margin-top: 0 !important; }
+  #section-home > section:first-of-type { padding-top: 0 !important; }
+  #section-home > section:first-of-type > .relative.z-10 { min-width: 0; width: 100% !important; padding: 32px 24px !important; }
 }
