@@ -74,6 +74,25 @@ test("days: seven days Monday-first, today flagged, rows sorted by start time", 
   assert.equal(view.sessionsPerWeek, 3);
 });
 
+test("days: rows show seats left from the course and the coach's name", () => {
+  const view = buildHome(
+    {
+      courses: [course("boxing", 1, { current_students: 17 }), course("yoga", 1, { current_students: 25 })],
+      schedules: [
+        slot("a", 1, "06:00:00", "07:00:00", { coach_id: "c1" }),
+        slot("b", 1, "08:00:00", "09:00:00", { course_id: "yoga" }),
+        slot("c", 1, "10:00:00", "11:00:00", { course_id: "unknown", coach_id: "ghost" }),
+      ],
+      coaches: [{ id: "c1", full_name: "Trần Minh", avatar_url: null, specialization: "Boxing" }],
+    },
+    { today: 1 },
+  );
+  assert.deepEqual(
+    view.days[0].rows.map((r) => [r.spotsLeft, r.coach]),
+    [[3, "Trần Minh"], [0, null], [null, null]],
+  );
+});
+
 test("days: unreadable schedules hide the section", () => {
   const view = buildHome({ courses: [], schedules: null, coaches: [] }, { today: 2 });
   assert.equal(view.days, null);
