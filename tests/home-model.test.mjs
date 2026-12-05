@@ -119,6 +119,19 @@ test("coaches: photo when present, otherwise first+last initials", () => {
   assert.equal(buildHome({ courses: [], schedules: [], coaches: null }, { today: 1 }).coaches, null);
 });
 
+test("coaches: a generated ui-avatars placeholder counts as no photo", () => {
+  const view = buildHome(
+    {
+      courses: [],
+      schedules: [],
+      coaches: [{ id: "a", full_name: "Trần Thị Nam", avatar_url: "https://ui-avatars.com/api/?name=C+N&background=f43f5e", specialization: null }],
+    },
+    { today: 1 },
+  );
+  assert.equal(view.coaches[0].photo, null);
+  assert.equal(view.coaches[0].initials, "TN");
+});
+
 test("plans: level is shown as a Vietnamese label", () => {
   const view = buildHome(
     { courses: [course("x", 1, { level: "intermediate" })], schedules: [], coaches: [] },

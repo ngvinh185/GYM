@@ -68,7 +68,8 @@ function buildCoaches(coaches) {
     id: c.id,
     name: c.full_name,
     specialty: c.specialization ?? null,
-    photo: c.avatar_url || null,
+    // ui-avatars.com is a generated letters placeholder, not a photo; our own initials card fits the theme
+    photo: c.avatar_url && !c.avatar_url.includes("ui-avatars.com") ? c.avatar_url : null,
     initials: initials(c.full_name),
   }));
 }
