@@ -321,7 +321,7 @@ a:focus-visible,
 }
 
 html body #login-form input,
-html body #signup-form input {
+html body #signup-form input:not([type="radio"]) {
   background: var(--color-paper-2) !important;
   color: var(--color-ink) !important;
   border-color: var(--color-rule-strong) !important;
@@ -383,6 +383,23 @@ input[type="radio"] {
 input[type="radio"]:checked {
   background: var(--color-accent) !important;
   box-shadow: inset 0 0 0 4px var(--color-paper) !important;
+}
+
+#signup-form input[name="signup-role"] {
+  background: var(--color-card) !important;
+  border-color: var(--color-ink-2) !important;
+}
+
+#signup-form input[name="signup-role"]:checked {
+  background: var(--color-ink) !important;
+  border-color: var(--color-ink) !important;
+  box-shadow: inset 0 0 0 3px var(--color-card) !important;
+}
+
+@media (forced-colors: active) {
+  #signup-form input[name="signup-role"] {
+    appearance: auto !important;
+  }
 }
 
 .bg-white, .bg-white\/10, .bg-white\/20,

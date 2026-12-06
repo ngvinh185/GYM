@@ -127,7 +127,7 @@ header nav a.nav-link:hover,header nav a.nav-link:focus-visible{background:trans
 html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.nav-link-active:hover,html body header nav a.nav-link.nav-link-active:focus{color:#0B0D12!important;border-color:#0B0D12!important;background:transparent!important;text-decoration:none!important;font-weight:700!important}html body header nav a.nav-link:not(.nav-link-active):hover,html body header nav a.nav-link:not(.nav-link-active):focus-visible{color:#0B0D12!important;background:transparent!important}
 
 /* Login page repair: remove unsuitable photo panel, retain all form wiring. */
-main>div{width:min(100%,560px)!important;max-width:560px!important;min-height:0!important;display:block!important;margin:36px auto!important;background:#EDEEF1!important;border:1px solid #0B0D12!important;border-radius:14px!important;box-shadow:0 12px 32px rgba(11,13,18,.12)!important}main>div>div:nth-child(1),main>div>div:nth-child(2){display:none!important}main>div>div:nth-child(3){display:none!important}main>div>div:nth-child(4){width:100%!important;max-width:none!important;padding:clamp(24px,5vw,48px)!important;background:#EDEEF1!important}main>div .text-center{text-align:left!important}main>div h1,main>div h2,main>div h3{color:#0B0D12!important}main>div p,main>div label,main>div a{color:#0B0D12!important}main>div .tab-active{color:#0B0D12!important;border-color:#0B0D12!important}main>div .tab-inactive{color:#0B0D12!important;border-color:transparent!important}main>div .tab-inactive:hover{border-color:#0B0D12!important}#login-form input,#signup-form input{background:#FFFFFF!important;color:#0B0D12!important;border:1px solid #0B0D12!important;border-radius:8px!important}#login-form .relative>button,#signup-form .relative>button{position:absolute!important;right:12px!important;top:50%!important;transform:translateY(-50%)!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;background:transparent!important;color:#0B0D12!important;border:0!important;box-shadow:none!important}#login-form .relative>button:hover,#signup-form .relative>button:hover{background:#E3E6EC!important;color:#0B0D12!important}#login-form>button[type=submit],#signup-form>button[type=submit]{width:100%!important;min-height:54px!important;background:#0B0D12!important;color:#EDEEF1!important;border:1px solid #0B0D12!important;box-shadow:none!important}#login-form>button[type=submit] *{color:#EDEEF1!important}header{background:#0B0D12!important;color:#EDEEF1!important}header h2,header a,header .material-symbols-outlined{color:#EDEEF1!important}header button{background:#0B0D12!important;color:#EDEEF1!important;border:1px solid #EDEEF1!important}.heart-pattern{background-image:none!important}
+main>div{width:min(100%,560px)!important;max-width:560px!important;min-height:0!important;display:block!important;margin:36px auto!important;background:#EDEEF1!important;border:1px solid #0B0D12!important;border-radius:14px!important;box-shadow:0 12px 32px rgba(11,13,18,.12)!important}main>div>div:nth-child(1),main>div>div:nth-child(2){display:none!important}main>div>div:nth-child(3){display:none!important}main>div>div:nth-child(4){width:100%!important;max-width:none!important;padding:clamp(24px,5vw,48px)!important;background:#EDEEF1!important}main>div .text-center{text-align:left!important}main>div h1,main>div h2,main>div h3{color:#0B0D12!important}main>div p,main>div label,main>div a{color:#0B0D12!important}main>div .tab-active{color:#0B0D12!important;border-color:#0B0D12!important}main>div .tab-inactive{color:#0B0D12!important;border-color:transparent!important}main>div .tab-inactive:hover{border-color:#0B0D12!important}#login-form input,#signup-form input:not([type="radio"]){background:#FFFFFF!important;color:#0B0D12!important;border:1px solid #0B0D12!important;border-radius:8px!important}#login-form .relative>button,#signup-form .relative>button{position:absolute!important;right:12px!important;top:50%!important;transform:translateY(-50%)!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;background:transparent!important;color:#0B0D12!important;border:0!important;box-shadow:none!important}#login-form .relative>button:hover,#signup-form .relative>button:hover{background:#E3E6EC!important;color:#0B0D12!important}#login-form>button[type=submit],#signup-form>button[type=submit]{width:100%!important;min-height:54px!important;background:#0B0D12!important;color:#EDEEF1!important;border:1px solid #0B0D12!important;box-shadow:none!important}#login-form>button[type=submit] *{color:#EDEEF1!important}header{background:#0B0D12!important;color:#EDEEF1!important}header h2,header a,header .material-symbols-outlined{color:#EDEEF1!important}header button{background:#0B0D12!important;color:#EDEEF1!important;border:1px solid #EDEEF1!important}.heart-pattern{background-image:none!important}
 @media(max-width:700px){main>div{margin:16px auto!important}main>div>div:nth-child(4){padding:24px!important}}
 
 /* Auth header: restore visible brand, links and back-button label on dark green. */
@@ -419,37 +419,37 @@ html body header button:hover,html body header button:hover span{background:#EDE
                 Mật khẩu phải có ít nhất 6 ký tự
               </p>
             </div>
-            <div class="flex flex-col gap-2">
-              <label class="text-[#1c0d11] text-sm font-semibold"
-                >Loại tài khoản</label
+            <fieldset class="min-w-0" aria-describedby="signup-role-help">
+              <legend class="text-[#1c0d11] text-sm font-semibold"
+                >Loại tài khoản</legend
               >
-              <div class="flex gap-4">
-                <label class="flex items-center gap-2 cursor-pointer">
+              <div class="flex flex-wrap gap-x-4">
+                <label class="flex min-h-11 items-center gap-2 cursor-pointer">
                   <input
                     type="radio"
                     name="signup-role"
                     value="user"
                     checked
-                    class="w-5 h-5 text-primary focus:ring-primary"
+                    class="shrink-0 cursor-pointer"
                   />
                   <span class="text-[#1c0d11] font-medium">Thành viên</span>
                 </label>
-                <label class="flex items-center gap-2 cursor-pointer">
+                <label class="flex min-h-11 items-center gap-2 cursor-pointer">
                   <input
                     type="radio"
                     name="signup-role"
                     value="coach"
-                    class="w-5 h-5 text-primary focus:ring-primary"
+                    class="shrink-0 cursor-pointer"
                   />
                   <span class="text-[#1c0d11] font-medium"
                     >Huấn luyện viên (PT)</span
                   >
                 </label>
               </div>
-              <p class="text-xs text-[#9c495e]">
+              <p id="signup-role-help" class="text-xs text-[#9c495e]">
                 Nếu đăng ký làm PT, yêu cầu sẽ được gửi đến Admin để xét duyệt
               </p>
-            </div>
+            </fieldset>
             <button
               type="submit"
               class="w-full h-14 bg-primary text-white rounded-lg font-bold text-lg shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
