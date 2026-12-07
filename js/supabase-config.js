@@ -24,40 +24,6 @@ const SUPABASE_URL =
 const SUPABASE_ANON_KEY =
   runtimeConfig.anonKey || customLocalAnonKey || DEFAULT_SUPABASE_ANON_KEY;
 
-// JWT đăng nhập (backend ký bằng JWT secret của Supabase): gửi kèm để RLS biết auth.uid() = users.id.
-// Token kiểu cũ (không có aud), hết hạn hoặc hỏng thì trả null: supabase-js dùng anon key.
-const claimsOf = (token) =>
-  JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-
-function storedAccessToken() {
-  try {
-    const { token } = JSON.parse(localStorage.getItem("gymheart_token"));
-    const claims = claimsOf(token);
-    return claims.aud === "authenticated" && claims.exp * 1000 > Date.now()
-      ? token
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-// Người dùng mà trang này được mở cho. localStorage dùng chung mọi tab, nên đăng nhập tài khoản khác
-// hoặc đăng xuất ở tab khác sẽ đổi token dưới chân trang này.
-const pageToken = storedAccessToken();
-const pageUserId = pageToken && claimsOf(pageToken).sub;
-
-// Dashboard mà phiên đã mất hoặc đã thành người khác: về đăng nhập / tải lại để requireAuth đưa về
-// đúng trang, và giữ request treo. Nếu không, request đi bằng anon hoặc quyền người khác: RLS lọc còn
-// 0 dòng, update "thành công" mà không đổi gì. Trang công khai vẫn dùng anon khi chưa đăng nhập.
-function requestToken() {
-  const token = storedAccessToken();
-  const onDashboard = /dashboard\.html$/.test(location.pathname);
-  if (!onDashboard || (token && claimsOf(token).sub === pageUserId)) return token;
-  if (token) location.reload();
-  else location.href = "auth.html";
-  return new Promise(() => {});
-}
-
 const hasValidConfig =
   SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20;
 
@@ -86,7 +52,8 @@ if (typeof window.supabase === "undefined") {
     const supabase = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_ANON_KEY,
-      { accessToken: async () => requestToken() },
+      // Token của người dùng tab này (js/session.js), hoặc null để dùng anon key.
+      { accessToken: async () => gymSession.token() },
     );
 
     // Export để sử dụng ở các file khác

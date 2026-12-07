@@ -98,19 +98,9 @@ async function postAuth(path, body) {
   return data;
 }
 
+// Phiên nằm trong js/session.js; tên toàn cục giữ lại cho code cũ.
 function startSession(authData) {
-  const user = authData.user;
-  localStorage.setItem("gymheart_user", JSON.stringify(user));
-  localStorage.setItem(
-    "gymheart_token",
-    JSON.stringify({
-      token: authData.token, // JWT, bắt đầu bằng eyJ
-      issuedAt: authData.issued_at,
-      expiresAt: authData.expires_at,
-      userId: user.id,
-    }),
-  );
-  return user;
+  return gymSession.start(authData);
 }
 
 function goToDashboard(role) {
@@ -208,85 +198,24 @@ document
 // CHECK AUTHENTICATION
 // =====================================================
 function checkAuth() {
-  const tokenRaw = localStorage.getItem("gymheart_token");
-  const user = localStorage.getItem("gymheart_user");
-
-  if (!tokenRaw || !user) {
-    return null;
-  }
-
-  try {
-    const parsedToken = JSON.parse(tokenRaw);
-
-    // Token hỏng, hết hạn, hoặc kiểu cũ (ký bằng JWT_SECRET, không có aud): đăng nhập lại.
-    // storedAccessToken nằm trong supabase-config.js (luôn được nạp trước file này).
-    if (!storedAccessToken()) {
-      throw new Error("Invalid, expired or legacy token");
-    }
-
-    const parsedUser = JSON.parse(user);
-    if (parsedToken.userId && parsedUser?.id !== parsedToken.userId) {
-      localStorage.removeItem("gymheart_token");
-      localStorage.removeItem("gymheart_user");
-      return null;
-    }
-
-    return parsedUser;
-  } catch (_error) {
-    // Cleanup legacy/corrupted token format
-    localStorage.removeItem("gymheart_token");
-    localStorage.removeItem("gymheart_user");
-    return null;
-  }
+  return gymSession.user();
 }
 
-// Clear old session when on auth page
+// Mở trang đăng nhập thì bỏ phiên cũ để đăng nhập lại từ đầu.
 function clearOldSessionOnAuthPage() {
-  // If we're on auth.html and user manually navigated here, clear old session
-  if (window.location.pathname.includes("auth.html")) {
-    // Check if there's a stored user
-    const oldUser = checkAuth();
-    if (oldUser) {
-      // Clear the old session to allow fresh login
-      localStorage.removeItem("gymheart_token");
-      localStorage.removeItem("gymheart_user");
-      console.log("Cleared old session for fresh login");
-    }
-  }
-}
-
-// Redirect if already logged in
-function redirectIfAuthenticated() {
-  const user = checkAuth();
-  if (user && window.location.pathname.includes("auth.html")) {
-    switch (user.role) {
-      case "admin":
-        window.location.href = `admin-dashboard.html?v=${DASHBOARD_VERSION}`;
-        break;
-      case "coach":
-        window.location.href = "coach-dashboard.html";
-        break;
-      case "user":
-        window.location.href = "user-dashboard.html";
-        break;
-    }
-  }
+  if (window.location.pathname.includes("auth.html")) gymSession.end();
 }
 
 // Require authentication for dashboard pages
 function requireAuth() {
-  const user = checkAuth();
-  if (!user) {
-    window.location.href = "auth.html";
-    return null;
-  }
+  const user = gymSession.user();
+  if (!user) window.location.href = "auth.html";
   return user;
 }
 
 // Logout function
 function logout() {
-  localStorage.removeItem("gymheart_token");
-  localStorage.removeItem("gymheart_user");
+  gymSession.end();
   window.location.href = "index.html";
 }
 

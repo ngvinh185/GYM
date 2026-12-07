@@ -6,7 +6,7 @@
  *   <script src="js/nutrition.js"></script>
  *
  * Địa chỉ backend: window.GYMHEART_API_BASE (mặc định http://localhost:8001),
- * giống chat-widget.js. Token lấy từ localStorage "gymheart_token".
+ * giống chat-widget.js. Token lấy qua window.gymSession (js/session.js).
  */
 (function () {
   const API_BASE = window.GYMHEART_API_BASE || (["localhost", "127.0.0.1", ""].includes(location.hostname) ? "http://localhost:8001" : "https://gymheart-api.onrender.com");
@@ -66,17 +66,6 @@
   })();
 
   // ---- gửi yêu cầu ----
-  function getToken() {
-    try {
-      if (typeof window.checkAuth === "function" && !window.checkAuth())
-        return null;
-      const t = JSON.parse(localStorage.getItem("gymheart_token") || "null");
-      return t && t.token ? t.token : null;
-    } catch {
-      return null;
-    }
-  }
-
   function setLoading(on) {
     submitBtn.disabled = on;
     submitText.textContent = on
@@ -106,7 +95,7 @@
     e.preventDefault();
     errorEl.classList.add("hidden");
 
-    const token = getToken();
+    const token = await window.gymSession.token();
     if (!token) {
       showError("Bạn cần đăng nhập để dùng chức năng này.");
       return;

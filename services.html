@@ -285,7 +285,8 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
 
     <!-- Supabase Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/supabase-config.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/supabase-config.js?v=20261207"></script>
     <script>
       // Helper functions
       function formatCurrency(amount) {
@@ -401,9 +402,9 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
 
       // Load user orders
       async function loadOrders() {
-        const userStr = localStorage.getItem("gymheart_user");
+        const user = gymSession.user();
 
-        if (!userStr) {
+        if (!user) {
           // Not logged in
           document
             .getElementById("orders-not-logged-in")
@@ -411,7 +412,6 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           return;
         }
 
-        const user = JSON.parse(userStr);
         document.getElementById("orders-loading").classList.remove("hidden");
 
         try {

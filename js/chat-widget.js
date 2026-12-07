@@ -7,7 +7,7 @@
  *   <script>window.GYMHEART_API_BASE = "https://api.ten-mien-cua-ban.com";</script>
  * (không đặt thì mặc định http://localhost:8001).
  *
- * Token lấy từ localStorage "gymheart_token" do FastAPI cấp qua /auth/login.
+ * Token lấy qua window.gymSession (js/session.js): chỉ token của người dùng tab này.
  * Markdown (bảng, in đậm, danh sách) được render bằng marked + DOMPurify,
  * tự tải từ cdnjs; tải lỗi thì hiện chữ thường, widget vẫn dùng bình thường.
  */
@@ -217,16 +217,6 @@
     return user ? String(user.id || user.email || "user") : null;
   }
 
-  function getAccessToken() {
-    if (!getCurrentUser()) return null; // checkAuth() đã xoá token nếu hết hạn
-    try {
-      const t = JSON.parse(localStorage.getItem("gymheart_token") || "null");
-      return t && t.token ? t.token : null;
-    } catch {
-      return null;
-    }
-  }
-
   // ---- hiển thị tin nhắn ----
   function addMsg(text, who, save) {
     const d = document.createElement("div");
@@ -315,7 +305,8 @@
 
     syncUser(false);
 
-    const token = getAccessToken();
+    // Tab đã thành tài khoản khác thì trang tải lại, không bao giờ gửi token của người đó.
+    const token = await window.gymSession.token();
     if (!token) {
       addMsg("Bạn cần đăng nhập để dùng trợ lý.", "bot", false);
       return;
