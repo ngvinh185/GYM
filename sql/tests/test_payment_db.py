@@ -49,6 +49,16 @@ def test_paying_again_for_a_pending_course_returns_the_same_order(db):
     assert len(my_enrollments(db, "an")) == 1
 
 
+def test_reopening_a_pending_order_after_a_price_change_charges_the_current_price(db):
+    db.user("an")
+    db.course("yoga", price=5000)
+    first = create_payment(db, "an", ["yoga"])
+    db.scalar("update courses set price = 10000 where id = %s returning id", (db.ids["yoga"],))
+    again = create_payment(db, "an", ["yoga"])
+    assert again == {"ref": first["ref"], "total": 10000, "method": "transfer"}
+    assert my_enrollments(db, "an") == [("yoga", "pending", "pending", "transfer", 10000, first["ref"])]
+
+
 def test_a_cancelled_course_reopens_as_a_new_pending_order(db):
     db.user("an")
     db.course("yoga", price=450000)
