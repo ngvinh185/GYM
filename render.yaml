@@ -26,7 +26,7 @@ services:
         value: postgres
       - key: DB_SSLMODE
         value: require
-      - key: JWT_SECRET
-        generateValue: true
+      - key: SUPABASE_JWT_SECRET  # legacy JWT secret của Supabase: backend ký token mà RLS chấp nhận
+        sync: false
       - key: OPENAI_API_KEY
         sync: false
