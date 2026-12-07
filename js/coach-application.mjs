@@ -53,12 +53,22 @@ export async function uploadCv(client, userId, applicationId, file) {
   if (error) throw new Error(`${error.message}. Hãy tải lại CV.`);
 }
 
+// Lỗi theo từng ô ({ specialization?, yearsOfExperience?, cv? }); {} nghĩa là hợp lệ.
+export function validateApplication(form, file) {
+  const errors = {};
+  if (!(form.specialization ?? "").trim()) errors.specialization = "Hãy nhập chuyên môn.";
+  if (!/^\d+$/.test(String(form.yearsOfExperience ?? "").trim())) {
+    errors.yearsOfExperience = "Số năm kinh nghiệm phải là số nguyên từ 0 trở lên.";
+  }
+  const cv = validateCv(file);
+  if (cv) errors.cv = cv;
+  return errors;
+}
+
 export async function submitApplication(client, userId, form, file) {
-  const specialization = (form.specialization ?? "").trim();
-  const years = String(form.yearsOfExperience ?? "").trim();
-  check(!specialization && "Hãy nhập chuyên môn.");
-  check(!/^\d+$/.test(years) && "Số năm kinh nghiệm phải là số nguyên từ 0 trở lên.");
-  check(validateCv(file));
+  check(Object.values(validateApplication(form, file))[0]);
+  const specialization = form.specialization.trim();
+  const years = String(form.yearsOfExperience).trim();
 
   const { data, error } = await client
     .from("coach_applications")

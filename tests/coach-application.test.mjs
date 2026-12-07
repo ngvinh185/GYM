@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   validateCv,
+  validateApplication,
   cvPath,
   applicationView,
   submitApplication,
@@ -154,6 +155,15 @@ test("an invalid form or file is refused before anything is sent", async () => {
     await assert.rejects(submitApplication(client, "u1", f, file), { message });
     assert.deepEqual(client.calls, []);
   }
+});
+
+test("form errors are reported per field so the page can show them next to each input", () => {
+  assert.deepEqual(validateApplication(form, pdf()), {});
+  assert.deepEqual(validateApplication({ specialization: "", yearsOfExperience: "x" }, null), {
+    specialization: "Hãy nhập chuyên môn.",
+    yearsOfExperience: "Số năm kinh nghiệm phải là số nguyên từ 0 trở lên.",
+    cv: "Hãy chọn file CV (PDF).",
+  });
 });
 
 test("a second pending application is refused with a Vietnamese message", async () => {
