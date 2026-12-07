@@ -200,6 +200,14 @@ test("re-uploading a CV for a pending application uploads and attaches it", asyn
   });
 });
 
+test("re-uploading after an earlier upload landed but attaching failed still attaches the stored file", async () => {
+  const client = fakeClient({
+    upload: { data: null, error: { statusCode: "409", error: "Duplicate", message: "The resource already exists" } },
+  });
+  await uploadCv(client, "u1", "a9", pdf());
+  assert.deepEqual(client.calls.at(-1), ["rpc", "attach_coach_cv", { p_id: "a9", p_path: "u1/a9.pdf" }]);
+});
+
 test("the latest application of the member is loaded", async () => {
   const row = { id: "a2", status: "pending", cv_path: null };
   const client = fakeClient({ select: { data: row, error: null } });

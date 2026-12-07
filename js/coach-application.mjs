@@ -48,7 +48,9 @@ export async function uploadCv(client, userId, applicationId, file) {
   check(validateCv(file));
   const path = cvPath(userId, applicationId);
   const { error: uploadError } = await client.storage.from(BUCKET).upload(path, file, { contentType: "application/pdf" });
-  if (uploadError) throw new Error(`Đã tạo đơn nhưng chưa tải được CV (${uploadError.message}). Hãy tải lại CV.`);
+  // File đã nằm đúng chỗ từ lần trước (lần đó chỉ lỗi ở bước gắn CV): gắn tiếp, không tải lại
+  const alreadyStored = String(uploadError?.statusCode) === "409" || /already exists/i.test(uploadError?.message ?? "");
+  if (uploadError && !alreadyStored) throw new Error(`Đã tạo đơn nhưng chưa tải được CV (${uploadError.message}). Hãy tải lại CV.`);
   const { error } = await client.rpc("attach_coach_cv", { p_id: applicationId, p_path: path });
   if (error) throw new Error(`${error.message}. Hãy tải lại CV.`);
 }
