@@ -9,24 +9,49 @@ const jwt = (sub, claims = {}) =>
   `${b64url({ alg: 'HS256' })}.${b64url({ sub, aud: 'authenticated', exp: Date.now() / 1000 + 3600, ...claims })}.sig`;
 const login = (id, claims) => ({ token: jwt(id, claims), user: { id, role: id.split('-')[0] } });
 
-// One localStorage, shared by every tab of the browser.
+// A browser: one localStorage shared by every tab; a write fires `storage` in the other tabs.
 function browser() {
-  const store = new Map();
+  return { store: new Map(), tabs: new Set() };
+}
+
+function sharedStorage(b, self) {
+  const notify = (key, oldValue, newValue) => {
+    for (const tab of b.tabs) if (tab !== self) tab.listeners.forEach((fn) => fn({ key, oldValue, newValue }));
+  };
   return {
-    store,
-    localStorage: {
-      getItem: (k) => store.get(k) ?? null,
-      setItem: (k, v) => store.set(k, String(v)),
-      removeItem: (k) => store.delete(k),
+    getItem: (k) => b.store.get(k) ?? null,
+    setItem: (k, v) => {
+      const old = b.store.get(k) ?? null;
+      b.store.set(k, String(v));
+      notify(k, old, String(v));
+    },
+    removeItem: (k) => {
+      if (!b.store.has(k)) return;
+      const old = b.store.get(k);
+      b.store.delete(k);
+      notify(k, old, null);
     },
   };
 }
 
+// sessionStorage: one per tab.
+function tabStorage() {
+  const m = new Map();
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+}
+
 // Open a tab: load session.js the way a page does.
-function openTab({ localStorage }, pathname) {
+function openTab(b, pathname) {
   const location = { pathname, href: pathname, reloaded: false, reload() { this.reloaded = true; } };
-  const window = {};
-  vm.runInNewContext(src, { window, location, localStorage, atob: (s) => Buffer.from(s, 'base64').toString('binary') });
+  const tab = { listeners: [] };
+  b.tabs.add(tab);
+  const window = { addEventListener: (type, fn) => type === 'storage' && tab.listeners.push(fn) };
+  vm.runInNewContext(src, {
+    window, location,
+    localStorage: sharedStorage(b, tab),
+    sessionStorage: tabStorage(),
+    atob: (s) => Buffer.from(s, 'base64').toString('binary'),
+  });
   return { session: window.gymSession, location };
 }
 
@@ -63,15 +88,29 @@ test('a dashboard whose session was cleared goes to login and sends nothing', as
   assert.equal(session.user(), null);
 });
 
-test('chatbot: after a coach logs in in another tab, the admin tab never sends the coach token', async () => {
-  const b = signedIn(login('admin-1'));
-  const admin = openTab(b, '/admin-dashboard.html');
-  const coach = login('coach-7');
-  openTab(b, '/auth.html').session.start(coach);
+test('another account signing up in another tab does not sign the admin tab out', async () => {
+  const admin = login('admin-1');
+  const b = signedIn(admin);
+  const adminTab = openTab(b, '/admin-dashboard.html');
+  const applicant = login('user-9');
+  openTab(b, '/auth.html').session.start(applicant);
 
-  assert.equal(await settle(admin.session.token()), PENDING);
-  assert.equal(admin.location.reloaded, true);
-  assert.equal(await openTab(b, '/coach-dashboard.html').session.token(), coach.token);
+  assert.equal(await settle(adminTab.session.token()), admin.token);
+  assert.deepEqual({ ...adminTab.session.user() }, admin.user);
+  assert.equal(adminTab.location.reloaded, false);
+  assert.equal(adminTab.location.href, '/admin-dashboard.html');
+  // a tab opened after that login is the new account
+  assert.equal(await openTab(b, '/user-dashboard.html').session.token(), applicant.token);
+});
+
+test('logging out another account does not sign this tab out', async () => {
+  const admin = login('admin-1');
+  const b = signedIn(admin);
+  const adminTab = openTab(b, '/admin-dashboard.html');
+  const coachTab = openTab(b, '/auth.html');
+  coachTab.session.start(login('coach-7'));
+  coachTab.session.end();
+  assert.equal(await settle(adminTab.session.token()), admin.token);
 });
 
 test('a public page opened before another account logged in stays anonymous', async () => {
@@ -82,12 +121,6 @@ test('a public page opened before another account logged in stays anonymous', as
   assert.equal(page.location.href, '/services.html');
 });
 
-test('user() is null once the stored session belongs to another account', () => {
-  const b = signedIn(login('admin-1'));
-  const { session } = openTab(b, '/admin-dashboard.html');
-  openTab(b, '/auth.html').session.start(login('coach-7'));
-  assert.equal(session.user(), null);
-});
 
 test('user() is null when the stored profile is not the token owner', () => {
   const b = signedIn(login('admin-1'));

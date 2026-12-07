@@ -201,11 +201,6 @@ function checkAuth() {
   return gymSession.user();
 }
 
-// Mở trang đăng nhập thì bỏ phiên cũ để đăng nhập lại từ đầu.
-function clearOldSessionOnAuthPage() {
-  if (window.location.pathname.includes("auth.html")) gymSession.end();
-}
-
 // Require authentication for dashboard pages
 function requireAuth() {
   const user = gymSession.user();
@@ -221,12 +216,8 @@ function logout() {
 
 // Run on page load
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => {
-    clearOldSessionOnAuthPage();
-    checkSupabaseConnection();
-  });
+  document.addEventListener("DOMContentLoaded", checkSupabaseConnection);
 } else {
-  clearOldSessionOnAuthPage();
   checkSupabaseConnection();
 }
 

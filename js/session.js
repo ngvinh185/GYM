@@ -1,37 +1,62 @@
 // =====================================================
 // SESSION: ai đang dùng tab này
 // =====================================================
-// localStorage dùng chung mọi tab: đăng nhập tài khoản khác hoặc đăng xuất ở tab khác sẽ đổi token
-// dưới chân trang này. Trang được ghim vào người dùng lúc tải (hoặc lúc chính tab này đăng nhập), và
-// mọi chỗ đọc phiên (Supabase, chatbot, dinh dưỡng, requireAuth) đi qua đây để không bao giờ gửi
-// quyền của người khác. Nạp file này trước supabase-config.js.
+// Mỗi tab giữ phiên riêng trong sessionStorage, nên đăng nhập / đăng ký tài khoản khác ở tab khác
+// không đá tab này ra và không bao giờ làm tab này gửi quyền của người khác. localStorage chỉ giữ
+// lần đăng nhập gần nhất để tab mở sau dùng. Đăng xuất một tài khoản thì mọi tab của tài khoản đó
+// cũng đăng xuất. Mọi chỗ đọc phiên (Supabase, chatbot, dinh dưỡng, requireAuth) đi qua đây.
+// Nạp file này trước supabase-config.js.
 window.gymSession = (() => {
-  const TOKEN_KEY = "gymheart_token";
+  const TOKEN_KEY = "gymheart_token"; // localStorage: lần đăng nhập gần nhất của trình duyệt
   const USER_KEY = "gymheart_user";
+  const TAB_KEY = "gymheart_tab"; // sessionStorage: { token, user } của riêng tab này
 
   // JWT đăng nhập do backend ký: sub = users.id, aud = "authenticated" (token kiểu cũ không có aud).
   // Token hỏng, kiểu cũ hoặc hết hạn thì null.
-  function stored() {
+  function subOf(token) {
     try {
-      const { token } = JSON.parse(localStorage.getItem(TOKEN_KEY));
       const claims = JSON.parse(
         atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
       );
       return claims.aud === "authenticated" && claims.exp * 1000 > Date.now()
-        ? { token, sub: claims.sub }
+        ? String(claims.sub)
         : null;
     } catch {
       return null;
     }
   }
 
-  let pinnedSub = stored()?.sub ?? null;
+  const parse = (raw) => {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  };
+  const sharedToken = (raw) => parse(raw)?.token ?? null;
 
-  // Token đang lưu, nếu nó còn hợp lệ và thuộc người dùng của tab này.
-  function own() {
-    const s = stored();
-    return s && s.sub === pinnedSub ? s : null;
+  // Tab mới mở: nhận lần đăng nhập gần nhất của trình duyệt.
+  if (!sessionStorage.getItem(TAB_KEY)) {
+    const token = sharedToken(localStorage.getItem(TOKEN_KEY));
+    const user = parse(localStorage.getItem(USER_KEY));
+    if (token && user)
+      sessionStorage.setItem(TAB_KEY, JSON.stringify({ token, user }));
   }
+
+  // Phiên của tab này, nếu token còn hợp lệ và hồ sơ đúng là chủ token.
+  function own() {
+    const s = parse(sessionStorage.getItem(TAB_KEY));
+    const sub = s && subOf(s.token);
+    return sub && s.user && String(s.user.id) === sub ? s : null;
+  }
+
+  // Tab khác đăng xuất đúng tài khoản của tab này thì tab này cũng đăng xuất.
+  window.addEventListener("storage", (e) => {
+    if (e.key !== TOKEN_KEY || e.newValue !== null) return;
+    const mine = own();
+    if (mine && subOf(sharedToken(e.oldValue)) === subOf(mine.token))
+      sessionStorage.removeItem(TAB_KEY);
+  });
 
   return {
     start(authData) {
@@ -46,35 +71,34 @@ window.gymSession = (() => {
           userId: user.id,
         }),
       );
-      pinnedSub = stored()?.sub ?? null; // tab này vừa đăng nhập nên nó là người dùng này
+      sessionStorage.setItem(TAB_KEY, JSON.stringify({ token: authData.token, user }));
       return user;
     },
 
     user() {
-      if (!own()) return null;
-      try {
-        const user = JSON.parse(localStorage.getItem(USER_KEY));
-        return user && String(user.id) === pinnedSub ? user : null;
-      } catch {
-        return null;
-      }
+      return own()?.user ?? null;
     },
 
-    // Dashboard mà phiên đã mất hoặc đã thành người khác: về đăng nhập / tải lại để requireAuth đưa
-    // về đúng trang, và giữ request treo. Nếu không, request đi bằng anon hoặc quyền người khác.
+    // Dashboard mà phiên đã mất: về đăng nhập và giữ request treo, để không request nào đi bằng anon.
     // Trang khác trả null: supabase-js dùng anon key.
     async token() {
       const s = own();
       if (s) return s.token;
       if (!/dashboard\.html$/.test(location.pathname)) return null;
-      if (stored()) location.reload();
-      else location.href = "auth.html";
+      location.href = "auth.html";
       return new Promise(() => {});
     },
 
+    // Đăng xuất tab này; bỏ luôn lần đăng nhập gần nhất nếu nó là của tài khoản này
+    // (không đụng tới tài khoản khác đang đăng nhập ở tab khác).
     end() {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
+      const mine = own();
+      sessionStorage.removeItem(TAB_KEY);
+      const shared = subOf(sharedToken(localStorage.getItem(TOKEN_KEY)));
+      if (mine && shared === subOf(mine.token)) {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+      }
     },
   };
 })();

@@ -216,7 +216,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
               <!-- Search Suggestions Dropdown -->
               <div
                 id="search-suggestions"
-                class="hidden absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-pink-100 max-h-96 overflow-y-auto z-50"
+                class="hidden absolute top-full right-0 w-80 max-w-[calc(100vw-2rem)] mt-2 bg-white rounded-xl shadow-xl border border-pink-100 max-h-96 overflow-y-auto overflow-x-hidden z-50"
               >
                 <div id="suggestions-list"></div>
               </div>
@@ -1357,9 +1357,9 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
     </div>
 
     <!-- JavaScript -->
-    <script src="js/session.js"></script>
+    <script src="js/session.js?v=20261207c"></script>
     <script src="js/supabase-config.js?v=20261207b"></script>
-    <script src="js/auth.js?v=20261207"></script>
+    <script src="js/auth.js?v=20261207c"></script>
     <script>
       // Check authentication
       const currentUser = requireAuth();

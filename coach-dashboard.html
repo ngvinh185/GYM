@@ -1179,9 +1179,9 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
     </div>
 
     <!-- JavaScript -->
-    <script src="js/session.js"></script>
+    <script src="js/session.js?v=20261207c"></script>
     <script src="js/supabase-config.js?v=20261207b"></script>
-    <script src="js/auth.js?v=20261207"></script>
+    <script src="js/auth.js?v=20261207c"></script>
     <script>
       // Check authentication
       const currentUser = requireAuth();
@@ -1404,7 +1404,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                             <span class="text-[#9c495e]">${course.current_students}/${course.max_students} học viên</span>
                             <span class="text-primary font-bold">${parseFloat(course.price).toLocaleString("vi-VN")}đ</span>
                         </div>
-                        <button class="w-full mt-3 px-4 py-2 bg-white text-primary rounded-lg text-sm font-bold hover:bg-primary hover:text-white transition-all">
+                        <button onclick="showCourseDetail('${course.id}')" class="w-full mt-3 px-4 py-2 bg-white text-primary rounded-lg text-sm font-bold hover:bg-primary hover:text-white transition-all">
                             Xem chi tiết
                         </button>
                     </div>
