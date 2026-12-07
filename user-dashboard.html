@@ -195,6 +195,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                 onclick="showSection('profile')"
                 >Hồ sơ</a
               >
+              <a
+                class="text-[#5c3d44] hover:text-primary font-medium text-sm transition-colors cursor-pointer whitespace-nowrap"
+                data-section="coach-apply"
+                onclick="showSection('coach-apply')"
+                >Đăng ký làm HLV</a
+              >
             </nav>
           </div>
           <div class="flex items-center gap-4 flex-1 justify-end">
@@ -1134,6 +1140,153 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           </div>
         </div>
 
+        <!-- Coach Application Section -->
+        <div id="section-coach-apply" class="section-content hidden">
+          <div class="mb-8">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-[#1c0d11] mb-2">
+              Đăng ký làm HLV
+            </h2>
+            <p class="text-[#9c495e] text-lg">
+              Gửi hồ sơ năng lực kèm CV để admin xét duyệt bạn làm huấn luyện viên
+            </p>
+          </div>
+
+          <div class="max-w-2xl mx-auto space-y-6">
+            <!-- Trạng thái đơn: renderCoachApplication() điền bằng textContent -->
+            <div
+              id="coach-app-status"
+              tabindex="-1"
+              role="status"
+              aria-live="polite"
+              class="bg-white rounded-xl border border-pink-100 shadow-sm p-6"
+            >
+              <h3 class="text-lg font-bold mb-2 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary" aria-hidden="true"
+                  >assignment_ind</span
+                >
+                Trạng thái đơn:
+                <span id="coach-app-status-label" class="text-primary">Đang tải…</span>
+              </h3>
+              <p id="coach-app-status-message" class="text-sm text-[#9c495e] hidden"></p>
+              <p id="coach-app-status-reason" class="text-sm text-[#1c0d11] mt-2 hidden"></p>
+
+              <!-- Đơn chờ chưa có CV: tải CV lên lại -->
+              <div id="coach-app-reupload" class="hidden mt-4 space-y-2">
+                <label for="coach-app-reupload-file" class="text-sm font-semibold text-[#9c495e] block"
+                  >File CV (PDF, tối đa 5 MB) <span aria-hidden="true">*</span></label
+                >
+                <input
+                  type="file"
+                  id="coach-app-reupload-file"
+                  accept="application/pdf,.pdf"
+                  aria-describedby="coach-app-reupload-error"
+                  class="w-full p-3 border border-pink-200 rounded-lg"
+                />
+                <p id="coach-app-reupload-error" class="text-sm text-red-700 hidden"></p>
+                <button
+                  type="button"
+                  id="btn-coach-app-reupload"
+                  onclick="reuploadCoachCv()"
+                  class="px-6 py-3 bg-primary text-white rounded-lg font-bold hover:bg-opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Tải CV lên
+                </button>
+              </div>
+            </div>
+
+            <!-- Form nộp đơn: hiện khi chưa có đơn hoặc đơn trước bị từ chối -->
+            <form
+              id="coach-app-form"
+              novalidate
+              onsubmit="submitCoachApplication(event)"
+              class="hidden bg-white rounded-xl border border-pink-100 shadow-sm p-6 space-y-4"
+            >
+              <h3 class="text-lg font-bold flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary" aria-hidden="true"
+                  >upload_file</span
+                >
+                Hồ sơ năng lực
+              </h3>
+              <p class="text-sm text-[#9c495e]">Các ô có dấu * là bắt buộc.</p>
+              <div
+                id="coach-app-form-error"
+                tabindex="-1"
+                role="alert"
+                class="hidden bg-red-50 border border-red-200 text-red-700 text-sm p-4 rounded-lg"
+              ></div>
+              <div>
+                <label for="coach-app-specialization" class="text-sm font-semibold text-[#9c495e] mb-1 block"
+                  >Chuyên môn <span aria-hidden="true">*</span></label
+                >
+                <input
+                  type="text"
+                  id="coach-app-specialization"
+                  name="specialization"
+                  required
+                  maxlength="200"
+                  placeholder="Ví dụ: Yoga, thể hình, giảm cân"
+                  aria-describedby="coach-app-specialization-error"
+                  class="w-full p-3 border border-pink-200 rounded-lg focus:ring-2 focus:ring-primary/20"
+                />
+                <p id="coach-app-specialization-error" class="text-sm text-red-700 mt-1 hidden"></p>
+              </div>
+              <div>
+                <label for="coach-app-years" class="text-sm font-semibold text-[#9c495e] mb-1 block"
+                  >Số năm kinh nghiệm <span aria-hidden="true">*</span></label
+                >
+                <input
+                  type="number"
+                  id="coach-app-years"
+                  name="yearsOfExperience"
+                  required
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  aria-describedby="coach-app-years-error"
+                  class="w-full p-3 border border-pink-200 rounded-lg focus:ring-2 focus:ring-primary/20"
+                />
+                <p id="coach-app-years-error" class="text-sm text-red-700 mt-1 hidden"></p>
+              </div>
+              <div>
+                <label for="coach-app-certification" class="text-sm font-semibold text-[#9c495e] mb-1 block"
+                  >Chứng chỉ (không bắt buộc)</label
+                >
+                <input
+                  type="text"
+                  id="coach-app-certification"
+                  name="certification"
+                  maxlength="300"
+                  placeholder="Ví dụ: ACE Personal Trainer"
+                  class="w-full p-3 border border-pink-200 rounded-lg focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+              <div>
+                <label for="coach-app-cv" class="text-sm font-semibold text-[#9c495e] mb-1 block"
+                  >File CV <span aria-hidden="true">*</span></label
+                >
+                <input
+                  type="file"
+                  id="coach-app-cv"
+                  name="cv"
+                  required
+                  accept="application/pdf,.pdf"
+                  aria-describedby="coach-app-cv-hint coach-app-cv-error"
+                  class="w-full p-3 border border-pink-200 rounded-lg"
+                />
+                <p id="coach-app-cv-hint" class="text-xs text-[#9c495e] mt-1">Chỉ nhận file PDF, tối đa 5 MB.</p>
+                <p id="coach-app-cv-error" class="text-sm text-red-700 mt-1 hidden"></p>
+              </div>
+              <button
+                type="submit"
+                id="btn-coach-app-submit"
+                class="w-full px-6 py-3 bg-primary text-white rounded-lg font-bold hover:bg-opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Gửi đơn
+              </button>
+            </form>
+          </div>
+        </div>
+
         <!-- Payment Section -->
         <div id="section-payment" class="section-content hidden">
           <div class="mb-8">
@@ -1374,6 +1527,98 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           loadMyCourses();
         } else if (section === "schedule") {
           loadMySchedule();
+        } else if (section === "coach-apply") {
+          loadCoachApplication();
+        }
+      }
+
+      // ---------- Đăng ký làm HLV (js/coach-application.mjs qua window.gymCoachApp) ----------
+      let coachApplication = null; // đơn mới nhất của hội viên
+
+      function showCoachText(id, text) {
+        const el = document.getElementById(id);
+        el.textContent = text || "";
+        el.classList.toggle("hidden", !text);
+      }
+
+      function renderCoachApplication() {
+        const view = window.gymCoachApp.applicationView(coachApplication);
+        document.getElementById("coach-app-status-label").textContent = view.label;
+        showCoachText("coach-app-status-message", view.message);
+        showCoachText("coach-app-status-reason", view.reason ? `Lý do từ chối: ${view.reason}` : "");
+        document.getElementById("coach-app-reupload").classList.toggle("hidden", !view.needsCv);
+        document.getElementById("coach-app-form").classList.toggle("hidden", !view.canApply);
+      }
+
+      async function loadCoachApplication() {
+        if (!window.gymCoachApp) return; // module chưa nạp xong: mục này tự tải lại khi có realtime
+        try {
+          coachApplication = await window.gymCoachApp.latestApplication(supabaseClient, currentUser.id);
+          renderCoachApplication();
+        } catch (err) {
+          document.getElementById("coach-app-status-label").textContent = "Không tải được trạng thái đơn";
+          showCoachText("coach-app-status-message", err.message);
+        }
+      }
+
+      const coachFieldIds = {
+        specialization: "coach-app-specialization",
+        yearsOfExperience: "coach-app-years",
+        cv: "coach-app-cv",
+      };
+
+      async function submitCoachApplication(event) {
+        event.preventDefault();
+        const app = window.gymCoachApp;
+        const form = {
+          specialization: document.getElementById("coach-app-specialization").value,
+          yearsOfExperience: document.getElementById("coach-app-years").value,
+          certification: document.getElementById("coach-app-certification").value,
+        };
+        const file = document.getElementById("coach-app-cv").files[0] || null;
+        const errors = app.validateApplication(form, file);
+        for (const [field, id] of Object.entries(coachFieldIds)) {
+          document.getElementById(id).setAttribute("aria-invalid", String(Boolean(errors[field])));
+          showCoachText(`${id}-error`, errors[field]);
+        }
+        showCoachText("coach-app-form-error", "");
+        const firstInvalid = Object.keys(coachFieldIds).find((field) => errors[field]);
+        if (firstInvalid) {
+          document.getElementById(coachFieldIds[firstInvalid]).focus();
+          return;
+        }
+
+        const button = document.getElementById("btn-coach-app-submit");
+        button.disabled = true;
+        button.textContent = "Đang gửi…";
+        let error = null;
+        try {
+          await app.submitApplication(supabaseClient, currentUser.id, form, file);
+          document.getElementById("coach-app-form").reset();
+        } catch (err) {
+          error = err.message;
+        }
+        button.disabled = false;
+        button.textContent = "Gửi đơn";
+        await loadCoachApplication(); // đơn đã tạo mà CV lỗi: form ẩn, hiện ô tải lại CV
+        const formShown = !document.getElementById("coach-app-form").classList.contains("hidden");
+        showCoachText(formShown ? "coach-app-form-error" : "coach-app-reupload-error", error);
+        document.getElementById(formShown && error ? "coach-app-form-error" : "coach-app-status").focus();
+      }
+
+      async function reuploadCoachCv() {
+        const file = document.getElementById("coach-app-reupload-file").files[0] || null;
+        const button = document.getElementById("btn-coach-app-reupload");
+        showCoachText("coach-app-reupload-error", "");
+        button.disabled = true;
+        try {
+          await window.gymCoachApp.uploadCv(supabaseClient, currentUser.id, coachApplication.id, file);
+          await loadCoachApplication();
+        } catch (err) {
+          showCoachText("coach-app-reupload-error", err.message);
+          document.getElementById("coach-app-reupload-file").focus();
+        } finally {
+          button.disabled = false;
         }
       }
 
@@ -3231,9 +3476,11 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
       // Realtime: khóa học, lịch, đăng ký đổi thì tải lại số liệu và mục đang mở (trừ lúc đang thanh toán)
       import { watchTables } from "./js/realtime.mjs";
       import * as gymPayment from "./js/payment.mjs?v=20261207";
+      import * as gymCoachApp from "./js/coach-application.mjs?v=20261207";
       window.gymPayment = gymPayment;
+      window.gymCoachApp = gymCoachApp;
       if (window.supabaseClient) {
-        watchTables(window.supabaseClient, ["courses", "schedules", "class_enrollments"], () => {
+        watchTables(window.supabaseClient, ["courses", "schedules", "class_enrollments", "coach_applications"], () => {
           loadDashboardData();
           const open = document.querySelector(".section-content:not(.hidden)")?.id.slice("section-".length);
           if (open && open !== "payment") showSection(open);

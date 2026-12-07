@@ -149,6 +149,55 @@ document.getElementById("login-form")?.addEventListener("submit", async (e) => {
 // =====================================================
 // SIGNUP HANDLER
 // =====================================================
+const CV_RETRY_MESSAGE =
+  "Tài khoản đã tạo nhưng chưa tải được CV. Hãy vào mục Đăng ký làm HLV trong trang cá nhân để tải lại.";
+const coachFields = document.getElementById("signup-coach-fields");
+// Khoá lỗi của validateApplication (js/coach-application.mjs) → ô tương ứng, theo thứ tự trên form
+const COACH_INPUTS = {
+  specialization: "signup-specialization",
+  yearsOfExperience: "signup-years",
+  cv: "signup-cv",
+};
+
+function setFieldError(input, message) {
+  const p = document.getElementById(`${input.id}-error`);
+  if (!p) return;
+  p.textContent = message || "";
+  p.hidden = !message;
+  if (message) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+}
+
+// Hiện lỗi từng ô, đưa focus tới ô sai đầu tiên; true nếu hợp lệ.
+function showCoachErrors(errors) {
+  let first = null;
+  for (const [key, id] of Object.entries(COACH_INPUTS)) {
+    const input = document.getElementById(id);
+    setFieldError(input, errors[key]);
+    if (errors[key] && !first) first = input;
+  }
+  first?.focus();
+  return !first;
+}
+
+// Ô PT chỉ hiện khi chọn Huấn luyện viên; disabled thì không bị kiểm tra và không gửi.
+document.querySelectorAll('input[name="signup-role"]').forEach((radio) =>
+  radio.addEventListener("change", () => {
+    const off = radio.value !== "coach";
+    coachFields.hidden = off;
+    coachFields.disabled = off;
+  }),
+);
+// Sửa ô nào thì bỏ lỗi ô đó
+coachFields?.addEventListener("input", (e) => setFieldError(e.target, null));
+
+// js/coach-application.mjs (đường dẫn tính từ file này); null nếu không tải được
+const loadCoachModule = () =>
+  import("./coach-application.mjs?v=20261207").catch((err) => {
+    console.error("Không tải được coach-application.mjs:", err);
+    return null;
+  });
+
 document
   .getElementById("signup-form")
   ?.addEventListener("submit", async (e) => {
@@ -162,37 +211,79 @@ document
       'input[name="signup-role"]:checked',
     ).value;
     const btnText = document.getElementById("signup-btn-text");
+    const isCoach = roleSelection === "coach";
 
     if (password.length < 6) {
       showAlert("Mật khẩu phải có ít nhất 6 ký tự!", "error");
       return;
     }
 
+    const body = {
+      email,
+      password,
+      full_name: fullname,
+      phone: phone || null,
+      role: roleSelection,
+    };
+    let coachModule = null;
+    let cvFile = null;
+    if (isCoach) {
+      const specialization = document.getElementById("signup-specialization").value;
+      const years = document.getElementById("signup-years").value.trim();
+      const certification = document.getElementById("signup-certification").value;
+      cvFile = document.getElementById("signup-cv").files[0] ?? null;
+      coachModule = await loadCoachModule();
+      // Không tải được module thì để backend kiểm tra; CV sẽ được nhắc tải lại sau
+      if (
+        coachModule &&
+        !showCoachErrors(
+          coachModule.validateApplication({ specialization, yearsOfExperience: years }, cvFile),
+        )
+      )
+        return;
+      Object.assign(body, {
+        specialization: specialization.trim(),
+        years_of_experience: years === "" ? null : Number(years),
+        certification: certification.trim() || null,
+      });
+    }
+
     btnText.textContent = "Đang đăng ký...";
 
+    let data;
     try {
-      const user = startSession(
-        await postAuth("/auth/signup", {
-          email,
-          password,
-          full_name: fullname,
-          phone: phone || null,
-          role: roleSelection,
-        }),
-      );
+      data = await postAuth("/auth/signup", body);
+    } catch (error) {
+      showAlert(error.message, "error");
+      btnText.textContent = "Đăng ký";
+      return;
+    }
+    const user = startSession(data);
+
+    // Tài khoản đã có: tải CV lỗi thì giữ tài khoản, nhắc nộp lại trong dashboard
+    let cvFailed = false;
+    if (isCoach) {
+      btnText.textContent = "Đang tải CV...";
+      try {
+        if (!coachModule || !supabaseClient)
+          throw new Error("Thiếu mô-đun CV hoặc Supabase client");
+        await coachModule.uploadCv(supabaseClient, user.id, data.coach_application_id, cvFile);
+      } catch (err) {
+        console.error("Tải CV khi đăng ký:", err);
+        cvFailed = true;
+      }
+    }
+
+    if (cvFailed) showAlert(CV_RETRY_MESSAGE, "info");
+    else
       showAlert(
-        roleSelection === "coach"
+        isCoach
           ? "Đăng ký thành công! Yêu cầu làm PT đã được gửi tới Admin. Vui lòng đợi phê duyệt."
           : "Đăng ký thành công! Đang chuyển hướng...",
         "success",
       );
-      setTimeout(() => goToDashboard(user.role), 2000);
-    } catch (error) {
-      showAlert(error.message, "error");
-      btnText.textContent = "Đăng ký";
-    }
+    setTimeout(() => goToDashboard(user.role), cvFailed ? 5000 : 2000);
   });
-
 
 // =====================================================
 // CHECK AUTHENTICATION

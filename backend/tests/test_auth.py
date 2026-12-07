@@ -15,7 +15,8 @@ USER_ID = str(uuid.uuid4())
 
 class FakeCursor:
     def __init__(self, row):
-        self.row, self.calls = row, []
+        self.row, self.calls, self.rows = row, [], []  # rows: kết quả theo thứ tự, hết thì dùng row
+        self.committed = False
 
     def __enter__(self):
         return self
@@ -27,18 +28,18 @@ class FakeCursor:
         self.calls.append((sql, params))
 
     def fetchone(self):
-        return self.row
+        return self.rows.pop(0) if self.rows else self.row
 
 
 class FakeConn:
     def __init__(self, cursor):
-        self.cursor_obj, self.committed = cursor, False
+        self.cursor_obj = cursor
 
     def cursor(self, **_):
         return self.cursor_obj
 
     def commit(self):
-        self.committed = True
+        self.cursor_obj.committed = True
 
     def close(self):
         pass
@@ -145,14 +146,58 @@ def test_signup_duplicate_email_is_409(client, db):
     assert res.status_code == 409
 
 
-def test_signup_hashes_password_and_only_requests_coach(client, db):
-    db.row = user_row(requested_role="coach")
-    assert signup(client, role="coach").status_code == 201
+APP_ID = str(uuid.uuid4())
+COACH = {"role": "coach", "specialization": " Yoga ", "years_of_experience": 3}
+
+
+def test_signup_hashes_password_and_keeps_role_user(client, db):
+    db.row = user_row()
+    res = signup(client)
+    assert res.status_code == 201 and res.json()["coach_application_id"] is None
     sql, params = db.calls[0]
-    email, password_hash, full_name, phone, _avatar, requested_role = params
-    assert (email, full_name, phone, requested_role) == ("new@mail.vn", "Nguyễn Văn A", None, "coach")
+    email, password_hash, full_name, phone, _avatar = params
+    assert (email, full_name, phone) == ("new@mail.vn", "Nguyễn Văn A", None)
     assert bcrypt.checkpw(b"secret1", password_hash.encode())
-    assert "role" not in sql.split("VALUES")[0].replace("requested_role", "")  # role giữ mặc định 'user'
+    assert "role" not in sql.split("VALUES")[0]  # role giữ mặc định 'user', không ghi requested_role
+    assert len(db.calls) == 1 and db.committed  # hội viên thường không có đơn HLV
+
+
+def test_coach_signup_creates_pending_application_in_same_transaction(client, db):
+    db.rows = [user_row(), {"id": APP_ID}]
+    res = signup(client, **COACH, certification="  ")
+    assert res.status_code == 201
+    assert res.json()["coach_application_id"] == APP_ID and res.json()["user"]["role"] == "user"
+    sql, params = db.calls[1]
+    assert "INSERT INTO coach_applications" in sql and "status" not in sql  # trạng thái mặc định 'pending'
+    assert params == (USER_ID, "Yoga", 3, None)
+    assert db.committed
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"role": "coach", "years_of_experience": 3},
+        {"role": "coach", "specialization": "   ", "years_of_experience": 3},
+        {"role": "coach", "specialization": "Yoga"},
+    ],
+    ids=["no-specialization", "blank-specialization", "no-years"],
+)
+def test_coach_signup_without_specialization_or_years_is_422(client, db, body):
+    res = signup(client, **body)
+    assert res.status_code == 422
+    assert "chuyên môn" in res.json()["detail"]
+    assert db.calls == []
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [{"specialization": "x" * 101}, {"years_of_experience": -1}, {"years_of_experience": 71},
+     {"certification": "x" * 201}],
+    ids=["long-specialization", "negative-years", "too-many-years", "long-certification"],
+)
+def test_coach_signup_rejects_out_of_range_fields(client, db, extra):
+    assert signup(client, **{**COACH, **extra}).status_code == 422
+    assert db.calls == []
 
 
 def test_login_checks_bcrypt_and_hides_hash(client, db):
