@@ -8,6 +8,9 @@ import {
   submitApplication,
   uploadCv,
   latestApplication,
+  approveApplication,
+  rejectApplication,
+  cvLink,
 } from "../js/coach-application.mjs";
 
 const MB = 1024 * 1024;
@@ -76,7 +79,7 @@ test("a rejected application shows the reason and lets the member apply again", 
   });
 });
 
-function fakeClient({ insert = { data: { id: "a1" }, error: null }, upload = { data: {}, error: null }, rpc = { data: null, error: null }, select } = {}) {
+function fakeClient({ insert = { data: { id: "a1" }, error: null }, upload = { data: {}, error: null }, rpc = { data: null, error: null }, select, signed } = {}) {
   const calls = [];
   const query = (table) => {
     const q = {
@@ -113,6 +116,10 @@ function fakeClient({ insert = { data: { id: "a1" }, error: null }, upload = { d
         upload(path, file, opts) {
           calls.push(["upload", bucket, path, file, opts]);
           return Promise.resolve(upload);
+        },
+        createSignedUrl(path, seconds) {
+          calls.push(["sign", bucket, path, seconds]);
+          return Promise.resolve(signed);
         },
       }),
     },
@@ -219,4 +226,35 @@ test("the latest application of the member is loaded", async () => {
     ["limit", 1],
   ]);
   await assert.rejects(latestApplication(fakeClient({ select: { data: null, error: { message: "boom" } } }), "u1"), /boom/);
+});
+
+test("the admin approves an application through the DB function", async () => {
+  const client = fakeClient();
+  await approveApplication(client, "a1");
+  assert.deepEqual(client.calls, [["rpc", "approve_coach_application", { p_id: "a1" }]]);
+  const failing = fakeClient({ rpc: { data: null, error: { code: "GH101", message: "Đơn đăng ký HLV không còn ở trạng thái chờ duyệt" } } });
+  await assert.rejects(approveApplication(failing, "a1"), { message: "Đơn đăng ký HLV không còn ở trạng thái chờ duyệt" });
+});
+
+test("the admin rejects an application with a reason through the DB function", async () => {
+  const client = fakeClient();
+  await rejectApplication(client, "a1", "Thiếu chứng chỉ");
+  assert.deepEqual(client.calls, [["rpc", "reject_coach_application", { p_id: "a1", p_reason: "Thiếu chứng chỉ" }]]);
+  const failing = fakeClient({ rpc: { data: null, error: { code: "22023", message: "Hãy nhập lý do từ chối" } } });
+  await assert.rejects(rejectApplication(failing, "a1", " "), { message: "Hãy nhập lý do từ chối" });
+});
+
+test("a CV opens through a signed link valid for 10 minutes", async () => {
+  const client = fakeClient({ signed: { data: { signedUrl: "https://x/signed" }, error: null } });
+  assert.equal(await cvLink(client, "u1/a1.pdf"), "https://x/signed");
+  assert.deepEqual(client.calls, [["sign", "coach-cvs", "u1/a1.pdf", 600]]);
+});
+
+test("an application without a CV has no link, and a signing error is reported", async () => {
+  const client = fakeClient();
+  assert.equal(await cvLink(client, null), null);
+  assert.deepEqual(client.calls, []);
+  await assert.rejects(cvLink(fakeClient({ signed: { data: null, error: { message: "Object not found" } } }), "u1/a1.pdf"), {
+    message: "Object not found",
+  });
 });

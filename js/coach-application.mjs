@@ -99,3 +99,22 @@ export async function latestApplication(client, userId) {
   if (error) throw new Error(error.message);
   return data;
 }
+
+// Admin: duyệt / từ chối qua hàm DB (DB kiểm quyền admin, trạng thái chờ và lý do).
+export async function approveApplication(client, id) {
+  const { error } = await client.rpc("approve_coach_application", { p_id: id });
+  if (error) throw new Error(error.message);
+}
+
+export async function rejectApplication(client, id, reason) {
+  const { error } = await client.rpc("reject_coach_application", { p_id: id, p_reason: reason });
+  if (error) throw new Error(error.message);
+}
+
+// Link ký tạm 10 phút để admin mở CV trong bucket riêng tư; null khi đơn chưa có CV.
+export async function cvLink(client, path) {
+  if (!path) return null;
+  const { data, error } = await client.storage.from(BUCKET).createSignedUrl(path, 600);
+  if (error) throw new Error(error.message);
+  return data.signedUrl;
+}
