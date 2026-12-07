@@ -1,6 +1,8 @@
 // Thin render layer for the homepage. Data + shaping live in home-data.mjs / home-model.mjs.
 import { loadHomeData } from './home-data.mjs';
 import { buildHome } from './home-model.mjs';
+import { createCoachPortrait } from './coach-portrait.mjs';
+import { watchTables } from './realtime.mjs';
 
 const $ = (sel) => document.querySelector(sel);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,14 +21,14 @@ function renderCoaches(coaches) {
     .map(
       (c, i) => `
     <figure class="coach-card" data-i="${i}" aria-hidden="${i === 0 ? 'false' : 'true'}">
-      ${c.photo
-        ? `<img src="${esc(c.photo)}" alt="Ảnh HLV ${esc(c.name)}" width="330" height="460" loading="lazy" />`
-        : `<div class="coach-card__initials" aria-hidden="true">${esc(c.initials)}</div>`}
       <figcaption><strong>${esc(c.name)}</strong><span>${esc(c.specialty || 'Huấn luyện viên')}</span></figcaption>
       ${dots}
     </figure>`,
     )
     .join('');
+  deck.querySelectorAll('.coach-card').forEach((card, index) => {
+    card.prepend(createCoachPortrait(coaches[index]));
+  });
   document.querySelectorAll('[data-coach]').forEach((b) => (b.hidden = single));
 
   let cur = 0;
@@ -243,9 +245,15 @@ observeReveal();
 initTextFill();
 
 // ---------- Bootstrap ----------
-try {
+async function refreshHome() {
   const raw = await loadHomeData(window.supabaseClient);
   renderHome(buildHome(raw, { today: new Date().getDay() }));
+}
+
+try {
+  await refreshHome();
+  // khóa học / lịch đổi ở dashboard thì trang chủ tự cập nhật
+  watchTables(window.supabaseClient, ['courses', 'schedules'], () => refreshHome().catch(console.error));
 } catch (err) {
   console.error('Không tải được dữ liệu trang chủ:', err);
   ['#coaches', '#schedule', '#pricing'].forEach((s) => ($(s).hidden = true));
