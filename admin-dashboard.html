@@ -136,6 +136,12 @@
           >
             <span class="material-symbols-outlined">assignment</span>
             <p class="text-sm font-medium">Đăng ký</p>
+            <span
+              id="pending-payments-badge"
+              title="Đơn chờ xác nhận thanh toán"
+              class="ml-auto px-2 py-1 text-xs font-bold rounded-full bg-primary text-white hidden"
+              >0</span
+            >
           </div>
           <div
             data-section="schedules"
@@ -648,6 +654,14 @@
                 onkeyup="filterEnrollments()"
               />
             </div>
+            <select
+              id="enrollments-filter"
+              onchange="filterEnrollments()"
+              class="mt-3 w-full md:w-64 px-3 py-2 border border-pink-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary"
+            >
+              <option value="">Tất cả đăng ký</option>
+              <option value="pending">Chờ xác nhận thanh toán</option>
+            </select>
           </div>
 
           <div
@@ -680,7 +694,7 @@
                     <th
                       class="px-6 py-3 text-left text-xs font-bold text-[#1c0d11] uppercase"
                     >
-                      Tiến độ
+                      Thanh toán
                     </th>
                     <th
                       class="px-6 py-3 text-left text-xs font-bold text-[#1c0d11] uppercase"
@@ -1973,6 +1987,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
 
           // Update coach requests badge
           updateCoachRequestsBadge();
+          updatePendingPaymentsBadge();
         } catch (error) {
           console.error("Error loading dashboard:", error);
         }
@@ -2933,7 +2948,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           }
 
           enrollmentsData = data || []; // Store globally
-          displayEnrollments(enrollmentsData);
+          filterEnrollments();
         } catch (error) {
           console.error("Error loading enrollments:", error);
         }
@@ -2985,10 +3000,16 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                             }</span>
                         </td>
                         <td class="px-6 py-4">
-                            <span class="text-sm font-bold text-primary">${enrollment.payment_status === "completed" || enrollment.payment_status === "paid" ? "Đã thanh toán" : "Chưa thanh toán"}</span>
+                            <div class="text-sm font-bold text-primary">${enrollment.payment_status === "completed" || enrollment.payment_status === "paid" ? "Đã thanh toán" : "Chưa thanh toán"}</div>
+                            ${enrollment.payment_amount != null ? `<div class="text-xs text-[#9c495e]">${Math.round(Number(enrollment.payment_amount)).toLocaleString("vi-VN")}đ · ${enrollment.payment_method === "cash" ? "Tiền mặt" : enrollment.payment_method === "transfer" ? "Chuyển khoản" : escapeHtml(enrollment.payment_method || "")}</div>` : ""}
+                            ${enrollment.payment_ref ? `<div class="text-xs font-mono text-[#1c0d11]">${escapeHtml(enrollment.payment_ref)}</div>` : ""}
                         </td>
                         <td class="px-6 py-4">
                             <div class="flex gap-2">
+                                ${enrollment.status === "pending" && enrollment.payment_ref ? `
+                                <button onclick="confirmEnrollmentPayment('${escapeHtml(enrollment.payment_ref)}')" class="px-3 py-1 text-xs font-bold text-green-700 hover:bg-green-50 rounded-lg transition">
+                                    Xác nhận đã nhận tiền
+                                </button>` : ""}
                                 <button onclick="changeEnrollmentStatus('${enrollment.id}')" class="px-3 py-1 text-xs font-bold text-blue-600 hover:bg-blue-50 rounded-lg transition">
                                     Đổi trạng thái
                                 </button>
@@ -3008,17 +3029,23 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         const searchTerm = document
           .getElementById("enrollments-search")
           .value.toLowerCase();
+        const onlyPending =
+          document.getElementById("enrollments-filter").value === "pending";
+        const base = onlyPending
+          ? enrollmentsData.filter((e) => e.status === "pending")
+          : enrollmentsData;
 
         if (!searchTerm) {
-          displayEnrollments(enrollmentsData);
+          displayEnrollments(base);
           return;
         }
 
-        const filtered = enrollmentsData.filter(
+        const filtered = base.filter(
           (e) =>
             e.users?.full_name?.toLowerCase().includes(searchTerm) ||
             e.users?.email?.toLowerCase().includes(searchTerm) ||
-            e.courses?.course_name?.toLowerCase().includes(searchTerm),
+            e.courses?.course_name?.toLowerCase().includes(searchTerm) ||
+            e.payment_ref?.toLowerCase().includes(searchTerm),
         );
 
         displayEnrollments(filtered);
@@ -3053,6 +3080,41 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           console.error("Error:", error);
           alert("Có lỗi không mong muốn!");
         }
+      }
+
+      // Admin đã thấy tiền về: DB kích hoạt mọi khóa cùng mã đơn (hoặc báo lỗi, ví dụ khóa đã đầy)
+      async function confirmEnrollmentPayment(ref) {
+        const rows = enrollmentsData.filter((e) => e.payment_ref === ref && e.status === "pending");
+        const total = rows.reduce((sum, e) => sum + Number(e.payment_amount || 0), 0);
+        if (
+          !confirm(
+            `Xác nhận đã nhận ${total.toLocaleString("vi-VN")}đ cho đơn ${ref}?\n\n` +
+              rows.map((e) => `- ${e.courses?.course_name} (${e.users?.full_name})`).join("\n") +
+              "\n\nChỉ xác nhận khi đã thấy tiền về tài khoản hoặc đã nhận tiền mặt.",
+          )
+        )
+          return;
+        try {
+          const result = await window.gymPayment.confirmPayment(supabaseClient, ref);
+          alert(`Đã kích hoạt ${result.confirmed} khóa học của đơn ${ref}.`);
+          loadEnrollments();
+          loadDashboardData();
+        } catch (error) {
+          console.error("Error confirming payment:", error);
+          alert("❌ " + error.message);
+        }
+      }
+
+      async function updatePendingPaymentsBadge() {
+        const { count, error } = await supabaseClient
+          .from("class_enrollments")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "pending")
+          .not("payment_ref", "is", null);
+        const badge = document.getElementById("pending-payments-badge");
+        if (error || !badge) return;
+        badge.textContent = count;
+        badge.classList.toggle("hidden", !count);
       }
 
       async function changeEnrollmentStatus(enrollmentId) {
@@ -3517,6 +3579,8 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
       // Realtime: dữ liệu đổi ở nơi khác thì tải lại số liệu và mục đang mở
       import { watchTables } from "./js/realtime.mjs";
       import { loadCoachDetail } from "./js/coach-detail.mjs?v=20261207c";
+      import * as gymPayment from "./js/payment.mjs?v=20261207";
+      window.gymPayment = gymPayment;
 
       // Hồ sơ đầy đủ + khóa học đang dạy của một HLV, mở trong khung modal chi tiết người dùng.
       window.showCoachDetail = async (coachId) => {
