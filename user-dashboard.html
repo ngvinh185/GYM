@@ -1172,184 +1172,72 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                 Thông tin thanh toán
               </h3>
 
-              <div class="space-y-4">
-                <!-- Payment Method Selection -->
-                <div>
-                  <label
-                    class="text-sm font-semibold text-[#9c495e] mb-3 block"
+              <div id="payment-choose" class="space-y-4">
+                <label class="text-sm font-semibold text-[#9c495e] block">
+                  Chọn phương thức thanh toán
+                </label>
+                <div class="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    id="btn-pay-transfer"
+                    onclick="selectPaymentMethod('transfer')"
+                    class="p-4 border-2 border-pink-200 rounded-lg hover:border-primary transition-all text-center group"
                   >
-                    Chọn phương thức thanh toán
-                  </label>
-                  <div class="grid grid-cols-2 gap-3">
-                    <button
-                      id="btn-qr-payment"
-                      onclick="selectPaymentMethod('qr')"
-                      class="p-4 border-2 border-pink-200 rounded-lg hover:border-primary transition-all text-center group"
-                    >
-                      <span
-                        class="material-symbols-outlined text-4xl text-pink-300 group-hover:text-primary mb-2"
-                        >qr_code_scanner</span
-                      >
-                      <p class="font-bold text-[#1c0d11]">QR Code</p>
-                      <p class="text-xs text-[#9c495e] mt-1">
-                        Quét mã thanh toán
-                      </p>
-                    </button>
-                    <button
-                      id="btn-card-payment"
-                      onclick="selectPaymentMethod('card')"
-                      class="p-4 border-2 border-pink-200 rounded-lg hover:border-primary transition-all text-center group"
-                    >
-                      <span
-                        class="material-symbols-outlined text-4xl text-pink-300 group-hover:text-primary mb-2"
-                        >credit_card</span
-                      >
-                      <p class="font-bold text-[#1c0d11]">Thẻ tín dụng</p>
-                      <p class="text-xs text-[#9c495e] mt-1">
-                        Visa, Master, JCB
-                      </p>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- QR Payment Section -->
-                <div id="qr-payment-section" class="hidden">
-                  <div class="bg-pink-50 p-6 rounded-lg text-center">
-                    <p class="text-sm font-semibold text-[#1c0d11] mb-4">
-                      Quét mã QR để thanh toán
-                    </p>
-                    <!-- Mock QR Code -->
-                    <div class="bg-white p-4 rounded-lg inline-block mb-4">
-                      <img
-                        src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=GymHeart-Payment"
-                        alt="QR Code"
-                        class="w-48 h-48"
-                      />
-                    </div>
-                    <p class="text-sm text-[#9c495e] mb-2">
-                      Số tiền:
-                      <span
-                        id="qr-amount"
-                        class="font-bold text-primary"
-                      ></span>
-                    </p>
-                    <p class="text-xs text-[#9c495e]">
-                      Sử dụng ứng dụng ngân hàng để quét mã QR
-                    </p>
-                  </div>
-                  <div class="flex gap-3 mt-4">
-                    <button
-                      onclick="showSection('available-courses')"
-                      class="flex-1 px-6 py-3 border-2 border-pink-200 text-[#9c495e] rounded-lg font-bold hover:bg-pink-50 transition-all"
-                    >
-                      Hủy
-                    </button>
-                    <button
-                      onclick="processPayment()"
-                      class="flex-1 px-6 py-3 bg-primary text-white rounded-lg font-bold hover:bg-opacity-90 transition-all"
-                    >
-                      Xác nhận đã thanh toán
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Card Payment Section -->
-                <div id="card-payment-section" class="hidden">
-                  <div class="space-y-4">
-                    <div>
-                      <label
-                        class="text-sm font-semibold text-[#9c495e] mb-2 block"
-                      >
-                        Số thẻ
-                      </label>
-                      <input
-                        type="text"
-                        id="card-number"
-                        placeholder="1234 5678 9012 3456"
-                        maxlength="19"
-                        class="w-full p-3 border border-pink-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      />
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                      <div>
-                        <label
-                          class="text-sm font-semibold text-[#9c495e] mb-2 block"
-                        >
-                          Ngày hết hạn
-                        </label>
-                        <input
-                          type="text"
-                          id="card-expiry"
-                          placeholder="MM/YY"
-                          maxlength="5"
-                          class="w-full p-3 border border-pink-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          class="text-sm font-semibold text-[#9c495e] mb-2 block"
-                        >
-                          CVV
-                        </label>
-                        <input
-                          type="text"
-                          id="card-cvv"
-                          placeholder="123"
-                          maxlength="3"
-                          class="w-full p-3 border border-pink-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label
-                        class="text-sm font-semibold text-[#9c495e] mb-2 block"
-                      >
-                        Tên chủ thẻ
-                      </label>
-                      <input
-                        type="text"
-                        id="card-holder"
-                        placeholder="NGUYEN VAN A"
-                        class="w-full p-3 border border-pink-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary uppercase"
-                      />
-                    </div>
-                    <div class="bg-pink-50 p-4 rounded-lg">
-                      <p class="text-sm text-[#9c495e]">
-                        Số tiền thanh toán:
-                        <span
-                          id="card-amount"
-                          class="font-bold text-primary"
-                        ></span>
-                      </p>
-                    </div>
-                  </div>
-                  <div class="flex gap-3 mt-4">
-                    <button
-                      onclick="showSection('available-courses')"
-                      class="flex-1 px-6 py-3 border-2 border-pink-200 text-[#9c495e] rounded-lg font-bold hover:bg-pink-50 transition-all"
-                    >
-                      Hủy
-                    </button>
-                    <button
-                      onclick="processPayment()"
-                      class="flex-1 px-6 py-3 bg-primary text-white rounded-lg font-bold hover:bg-opacity-90 transition-all"
-                    >
-                      Thanh toán
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Info notice (shown when no method selected) -->
-                <div id="payment-notice" class="bg-pink-50 p-4 rounded-lg">
-                  <p class="text-sm text-[#9c495e] text-center">
                     <span
-                      class="material-symbols-outlined text-sm align-middle text-primary"
-                      >info</span
+                      class="material-symbols-outlined text-4xl text-pink-300 group-hover:text-primary mb-2"
+                      >qr_code_scanner</span
                     >
-                    Vui lòng chọn phương thức thanh toán để tiếp tục
-                  </p>
+                    <p class="font-bold text-[#1c0d11]">Chuyển khoản</p>
+                    <p class="text-xs text-[#9c495e] mt-1">
+                      Quét mã VietQR bằng app ngân hàng
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-pay-cash"
+                    onclick="selectPaymentMethod('cash')"
+                    class="p-4 border-2 border-pink-200 rounded-lg hover:border-primary transition-all text-center group"
+                  >
+                    <span
+                      class="material-symbols-outlined text-4xl text-pink-300 group-hover:text-primary mb-2"
+                      >storefront</span
+                    >
+                    <p class="font-bold text-[#1c0d11]">Tiền mặt tại quầy</p>
+                    <p class="text-xs text-[#9c495e] mt-1">
+                      Trả khi đến phòng tập
+                    </p>
+                  </button>
+                </div>
+                <div class="bg-pink-50 p-4 rounded-lg text-sm text-[#9c495e]">
+                  <span
+                    class="material-symbols-outlined text-sm align-middle text-primary"
+                    >info</span
+                  >
+                  Khóa học được kích hoạt sau khi phòng gym xác nhận đã nhận
+                  tiền.
+                </div>
+                <div class="flex gap-3">
+                  <button
+                    type="button"
+                    onclick="showSection('available-courses')"
+                    class="flex-1 px-6 py-3 border-2 border-pink-200 text-[#9c495e] rounded-lg font-bold hover:bg-pink-50 transition-all"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-create-order"
+                    onclick="processPayment()"
+                    disabled
+                    class="flex-1 px-6 py-3 bg-primary text-white rounded-lg font-bold hover:bg-opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Tạo đơn thanh toán
+                  </button>
                 </div>
               </div>
+
+              <!-- Filled by renderPaymentResult() after the DB creates the order -->
+              <div id="payment-result" class="hidden"></div>
             </div>
           </div>
         </div>
@@ -1363,7 +1251,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
     <script>
       // Check authentication
       const currentUser = requireAuth();
-      let pendingCourse = null;
+      let paymentCourseIds = []; // khóa đang mở ở trang thanh toán
       if (!currentUser || currentUser.role !== "user") {
         alert("Bạn không có quyền truy cập trang này!");
         window.location.href = "auth.html";
@@ -1464,18 +1352,6 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           .getElementById(`section-${section}`)
           .classList.remove("hidden");
         console.log("Section displayed:", `section-${section}`);
-
-        // Reset payment method when leaving payment section
-        if (section !== "payment" && selectedPaymentMethod !== null) {
-          selectedPaymentMethod = null;
-          // Clear card form
-          if (document.getElementById("card-number")) {
-            document.getElementById("card-number").value = "";
-            document.getElementById("card-expiry").value = "";
-            document.getElementById("card-cvv").value = "";
-            document.getElementById("card-holder").value = "";
-          }
-        }
 
         // Update active nav
         document.querySelectorAll("nav a").forEach((el) => {
@@ -1995,171 +1871,58 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         }
       }
 
-      async function goToPayment(courseId) {
-        console.log("goToPayment called with courseId:", courseId);
-        try {
-          // IMPORTANT: Clear any previous cart/course state first
-          pendingCourse = null;
+      const vnd = (n) => `${Math.round(Number(n)).toLocaleString("vi-VN")}đ`;
+      const esc = (v) =>
+        String(v ?? "").replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
-          // Get course details
-          const { data: course } = await supabaseClient
+      function goToPayment(courseId) {
+        return openPayment([courseId]);
+      }
+
+      // Trang thanh toán cho một khóa hoặc cả giỏ. Đơn chỉ được tạo khi bấm "Tạo đơn thanh toán".
+      async function openPayment(courseIds) {
+        try {
+          const { data: courses, error } = await supabaseClient
             .from("courses")
             .select("*")
-            .eq("id", courseId)
-            .single();
-
-          console.log("Course data:", course);
-
-          if (!course) {
+            .in("id", courseIds);
+          if (error) throw error;
+          if (!courses || courses.length === 0) {
             alert("Khóa học không tồn tại!");
             return;
           }
-
-          // Check if already enrolled (only active enrollments)
-          const { data: existing } = await supabaseClient
-            .from("class_enrollments")
-            .select("*")
-            .eq("user_id", currentUser.id)
-            .eq("course_id", courseId)
-            .eq("status", "active")
-            .single();
-
-          if (existing) {
-            alert("Bạn đã đăng ký khóa học này rồi!");
-            showSection("courses");
+          const full = courses.filter((c) => c.current_students >= c.max_students);
+          if (full.length) {
+            alert(`Khóa học đã đầy: ${full.map((c) => c.course_name).join(", ")}`);
             return;
           }
 
-          // Check if course is full
-          if (course.current_students >= course.max_students) {
-            alert("Khóa học đã đầy!");
-            return;
-          }
-
-          // Save pending course (fresh object, no cart properties)
-          pendingCourse = course;
-          console.log("Set pendingCourse to single course:", pendingCourse);
-
-          // Display course info in payment page
-          const courseInfo = document.getElementById("payment-course-info");
-
-          // Check if paying for cart (multiple courses) or single course
-          // Since we cleared pendingCourse and set it to course from DB, isCart should be undefined/false
-          if (pendingCourse.isCart) {
-            console.log(
-              "ERROR: pendingCourse still has isCart property! This should not happen.",
-            );
-            // This branch should NOT execute for single course payment
-            // Fetch all courses in cart
-            const { data: cartCourses } = await supabaseClient
-              .from("courses")
-              .select("*")
-              .in("id", pendingCourse.courseIds);
-
-            courseInfo.innerHTML = `
-              <div class="space-y-3">
-                <h4 class="font-bold text-lg mb-3">Thanh toán ${cartCourses.length} khóa học</h4>
-                ${cartCourses
-                  .map(
-                    (c) => `
-                  <div class="flex gap-3 p-3 bg-pink-50 rounded-lg">
-                    <img src="${c.image_url || "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=200"}"
-                         alt="${c.course_name}"
-                         class="w-16 h-16 object-cover rounded-lg" />
-                    <div class="flex-1">
-                      <h5 class="font-bold text-sm">${c.course_name}</h5>
-                      <p class="text-xs text-[#9c495e]">${c.duration}</p>
-                      <p class="text-sm font-bold text-primary mt-1">
-                        ${new Intl.NumberFormat("vi-VN", {
-                          style: "currency",
-                          currency: "VND",
-                        }).format(c.price)}
-                      </p>
-                    </div>
-                  </div>
-                `,
-                  )
-                  .join("")}
-                <div class="border-t-2 border-primary pt-3 mt-3">
-                  <div class="flex justify-between items-center">
-                    <span class="font-bold text-lg">Tổng cộng:</span>
-                    <span class="text-2xl font-black text-primary">
-                      ${new Intl.NumberFormat("vi-VN", {
-                        style: "currency",
-                        currency: "VND",
-                      }).format(pendingCourse.amount)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            `;
-
-            // Set amount for payment methods
-            const formattedPrice = new Intl.NumberFormat("vi-VN", {
-              style: "currency",
-              currency: "VND",
-            }).format(pendingCourse.amount);
-
-            document.getElementById("qr-amount").textContent = formattedPrice;
-            document.getElementById("card-amount").textContent = formattedPrice;
-          } else {
-            // Single course payment
-            console.log(
-              "Rendering single course payment for:",
-              course.course_name,
-              "ID:",
-              course.id,
-            );
-            courseInfo.innerHTML = `
-              <div class="flex gap-4">
-                <div class="w-32 h-32 rounded-lg overflow-hidden">
-                  <img src="${course.image_url || "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=200"}"
-                       alt="${course.course_name}"
-                       class="w-full h-full object-cover" />
-                </div>
+          paymentCourseIds = courses.map((c) => c.id);
+          const total = courses.reduce((sum, c) => sum + Number(c.price), 0);
+          document.getElementById("payment-course-info").innerHTML = `
+            ${courses
+              .map(
+                (c) => `
+              <div class="flex gap-3 items-center">
+                <img src="${esc(c.image_url || "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=200")}"
+                     alt="" class="w-16 h-16 object-cover rounded-lg" />
                 <div class="flex-1">
-                  <h4 class="font-bold text-lg mb-2">${course.course_name}</h4>
-                  <div class="space-y-1 text-sm text-[#9c495e]">
-                    <p><span class="material-symbols-outlined text-xs align-middle">schedule</span> ${course.duration_weeks} tuần</p>
-                    <p><span class="material-symbols-outlined text-xs align-middle">people</span> ${course.current_students}/${course.max_students} học viên</p>
-                    <p class="text-lg font-black text-primary mt-2">
-                      ${new Intl.NumberFormat("vi-VN", {
-                        style: "currency",
-                        currency: "VND",
-                      }).format(course.price)}
-                    </p>
-                  </div>
+                  <h4 class="font-bold">${esc(c.course_name)}</h4>
+                  <p class="text-xs text-[#9c495e]">${esc(c.duration_weeks)} tuần · ${esc(c.current_students)}/${esc(c.max_students)} học viên</p>
                 </div>
-              </div>
-            `;
+                <span class="font-bold text-primary">${vnd(c.price)}</span>
+              </div>`,
+              )
+              .join("")}
+            <div class="border-t border-pink-100 pt-3 flex justify-between items-center">
+              <span class="font-bold">Tổng cộng</span>
+              <span class="text-2xl font-black text-primary">${vnd(total)}</span>
+            </div>`;
 
-            // Set amount for both payment methods
-            const formattedPrice = new Intl.NumberFormat("vi-VN", {
-              style: "currency",
-              currency: "VND",
-            }).format(course.price);
-
-            document.getElementById("qr-amount").textContent = formattedPrice;
-            document.getElementById("card-amount").textContent = formattedPrice;
-          }
-
-          // Reset payment method selection
-          document.getElementById("qr-payment-section").classList.add("hidden");
-          document
-            .getElementById("card-payment-section")
-            .classList.add("hidden");
-          document.getElementById("payment-notice").classList.remove("hidden");
-          document
-            .getElementById("btn-qr-payment")
-            .classList.remove("border-primary", "bg-pink-50");
-          document
-            .getElementById("btn-card-payment")
-            .classList.remove("border-primary", "bg-pink-50");
-
-          // Show payment section
-          console.log("About to show payment section");
+          selectPaymentMethod(null);
+          document.getElementById("payment-choose").classList.remove("hidden");
+          document.getElementById("payment-result").classList.add("hidden");
           showSection("payment");
-          console.log("After showSection call");
         } catch (error) {
           console.error("Error loading course:", error);
           alert("Không thể tải thông tin khóa học!");
@@ -2170,287 +1933,100 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
 
       function selectPaymentMethod(method) {
         selectedPaymentMethod = method;
-
-        // Hide all payment sections
-        document.getElementById("qr-payment-section").classList.add("hidden");
-        document.getElementById("card-payment-section").classList.add("hidden");
-        document.getElementById("payment-notice").classList.add("hidden");
-
-        // Reset button styles
-        document
-          .getElementById("btn-qr-payment")
-          .classList.remove("border-primary", "bg-pink-50");
-        document
-          .getElementById("btn-card-payment")
-          .classList.remove("border-primary", "bg-pink-50");
-
-        // Show selected payment section and highlight button
-        if (method === "qr") {
-          document
-            .getElementById("qr-payment-section")
-            .classList.remove("hidden");
-          document
-            .getElementById("btn-qr-payment")
-            .classList.add("border-primary", "bg-pink-50");
-        } else if (method === "card") {
-          document
-            .getElementById("card-payment-section")
-            .classList.remove("hidden");
-          document
-            .getElementById("btn-card-payment")
-            .classList.add("border-primary", "bg-pink-50");
+        for (const m of ["transfer", "cash"]) {
+          const btn = document.getElementById(`btn-pay-${m}`);
+          btn.classList.toggle("border-primary", m === method);
+          btn.classList.toggle("bg-pink-50", m === method);
         }
+        document.getElementById("btn-create-order").disabled = !method;
       }
 
       async function processPayment() {
-        if (!pendingCourse) {
-          alert("Không có khóa học nào được chọn!");
-          return;
-        }
-
-        if (!selectedPaymentMethod) {
+        if (!paymentCourseIds.length || !selectedPaymentMethod) {
           alert("Vui lòng chọn phương thức thanh toán!");
           return;
         }
-
-        // Validate card info if paying by card
-        if (selectedPaymentMethod === "card") {
-          const cardNumber = document.getElementById("card-number").value;
-          const cardExpiry = document.getElementById("card-expiry").value;
-          const cardCvv = document.getElementById("card-cvv").value;
-          const cardHolder = document.getElementById("card-holder").value;
-
-          if (!cardNumber || !cardExpiry || !cardCvv || !cardHolder) {
-            alert("Vui lòng điền đầy đủ thông tin thẻ!");
-            return;
-          }
+        const pay = window.gymPayment;
+        // Chưa cấu hình tài khoản nhận tiền thì không tạo đơn chuyển khoản
+        if (
+          selectedPaymentMethod === "transfer" &&
+          pay.paymentView(window.GYMHEART_BANK, { method: "transfer" }).kind === "unconfigured"
+        ) {
+          alert("Phòng gym chưa cấu hình tài khoản nhận chuyển khoản. Vui lòng chọn tiền mặt tại quầy.");
+          return;
         }
 
-        const paymentAmount = pendingCourse.isCart
-          ? pendingCourse.amount
-          : pendingCourse.price;
-
-        console.log("processPayment - pendingCourse:", pendingCourse);
-        console.log("processPayment - isCart:", pendingCourse.isCart);
-        console.log("processPayment - payment amount:", paymentAmount);
-
+        const btn = document.getElementById("btn-create-order");
+        btn.disabled = true;
         try {
-          // Check if paying for cart (multiple courses)
-          if (pendingCourse.isCart) {
-            console.log(
-              "Processing CART payment for courses:",
-              pendingCourse.courseIds,
-            );
-            // Enroll in all courses
-            let successCount = 0;
-            for (const courseId of pendingCourse.courseIds) {
-              try {
-                const { data: existingEnrollment } = await supabaseClient
-                  .from("class_enrollments")
-                  .select("*")
-                  .eq("user_id", currentUser.id)
-                  .eq("course_id", courseId)
-                  .single();
+          const payment = await pay.createPayment(supabaseClient, paymentCourseIds, selectedPaymentMethod);
+          renderPaymentResult(pay.paymentView(window.GYMHEART_BANK, payment));
 
-                if (existingEnrollment) {
-                  // Update existing enrollment
-                  const { error } = await mustChange(
-                    supabaseClient
-                      .from("class_enrollments")
-                      .update({
-                        enrollment_date: new Date().toISOString(),
-                        status: "active",
-                        payment_status: "paid",
-                        payment_method: selectedPaymentMethod,
-                        payment_date: new Date().toISOString(),
-                        notes: `Thanh toán qua ${selectedPaymentMethod === "qr" ? "QR Code" : "Thẻ tín dụng"}`,
-                      })
-                      .eq("user_id", currentUser.id)
-                      .eq("course_id", courseId),
-                  );
-                  if (error) throw error;
-                } else {
-                  // Create new enrollment
-                  const { error } = await supabaseClient.from("class_enrollments").insert({
-                    user_id: currentUser.id,
-                    course_id: courseId,
-                    enrollment_date: new Date().toISOString(),
-                    status: "active",
-                    payment_status: "paid",
-                    payment_method: selectedPaymentMethod,
-                    payment_date: new Date().toISOString(),
-                    notes: `Thanh toán qua ${selectedPaymentMethod === "qr" ? "QR Code" : "Thẻ tín dụng"}`,
-                  });
-                  if (error) throw error;
-                }
-
-                successCount++;
-              } catch (error) {
-                console.error(`Error enrolling in course ${courseId}:`, error);
-              }
-            }
-
-            // Clear cart
-            shoppingCart = [];
-            localStorage.setItem("gymheart_cart", JSON.stringify(shoppingCart));
-            updateCartCount();
-
-            alert(
-              `✅ Thanh toán thành công! Bạn đã đăng ký ${successCount} khóa học.`,
-            );
-          } else {
-            // Single course payment
-            console.log(
-              "Processing SINGLE course payment for:",
-              pendingCourse.course_name,
-              "ID:",
-              pendingCourse.id,
-            );
-            const { data: existingEnrollment } = await supabaseClient
-              .from("class_enrollments")
-              .select("*")
-              .eq("user_id", currentUser.id)
-              .eq("course_id", pendingCourse.id)
-              .single();
-
-            let enrollError;
-
-            if (existingEnrollment) {
-              // Update existing enrollment
-              const { error } = await mustChange(
-                supabaseClient
-                  .from("class_enrollments")
-                  .update({
-                    enrollment_date: new Date().toISOString(),
-                    status: "active",
-                    payment_status: "paid",
-                    payment_method: selectedPaymentMethod,
-                    payment_date: new Date().toISOString(),
-                    notes: `Thanh toán ${paymentAmount.toLocaleString("vi-VN")}đ qua ${selectedPaymentMethod === "qr" ? "QR Code" : "Thẻ tín dụng"}`,
-                  })
-                  .eq("user_id", currentUser.id)
-                  .eq("course_id", pendingCourse.id),
-              );
-
-              enrollError = error;
-            } else {
-              // Create new enrollment
-              const { error } = await supabaseClient
-                .from("class_enrollments")
-                .insert({
-                  user_id: currentUser.id,
-                  course_id: pendingCourse.id,
-                  enrollment_date: new Date().toISOString(),
-                  status: "active",
-                  payment_status: "paid",
-                  payment_method: selectedPaymentMethod,
-                  payment_date: new Date().toISOString(),
-                  notes: `Thanh toán ${paymentAmount.toLocaleString("vi-VN")}đ qua ${selectedPaymentMethod === "qr" ? "QR Code" : "Thẻ tín dụng"}`,
-                });
-
-              enrollError = error;
-            }
-
-            if (enrollError) {
-              console.error("Enrollment error:", enrollError);
-              throw enrollError;
-            }
-
-
-            // Remove from cart if it was in cart
-            if (shoppingCart.includes(pendingCourse.id)) {
-              shoppingCart = shoppingCart.filter(
-                (id) => id !== pendingCourse.id,
-              );
-              localStorage.setItem(
-                "gymheart_cart",
-                JSON.stringify(shoppingCart),
-              );
-              updateCartCount();
-            }
-
-            alert("✅ Thanh toán thành công! Bạn đã đăng ký khóa học.");
-          }
-
-          // Reset pending course and payment method
-          pendingCourse = null;
-          selectedPaymentMethod = null;
-
-          // Clear card form
-          document.getElementById("card-number").value = "";
-          document.getElementById("card-expiry").value = "";
-          document.getElementById("card-cvv").value = "";
-          document.getElementById("card-holder").value = "";
-
-          // Reload all data to refresh student counts everywhere
-          await loadDashboardData();
-          await loadMyCourses();
-          showSection("courses");
+          shoppingCart = shoppingCart.filter((id) => !paymentCourseIds.includes(id));
+          localStorage.setItem("gymheart_cart", JSON.stringify(shoppingCart));
+          updateCartCount();
         } catch (error) {
-          console.error("Error processing payment:", error);
-          alert("❌ Lỗi: " + (error.message || "Không thể xử lý thanh toán!"));
+          console.error("Error creating payment:", error);
+          alert("❌ " + (error.message || "Không thể tạo đơn thanh toán!"));
+        } finally {
+          btn.disabled = false;
         }
       }
 
-      async function enrollCourse(courseId) {
-        try {
-          // Check if already enrolled (only active enrollments)
-          const { data: existing } = await supabaseClient
-            .from("class_enrollments")
-            .select("*")
-            .eq("user_id", currentUser.id)
-            .eq("course_id", courseId)
-            .eq("status", "active")
-            .single();
+      function renderPaymentResult(view) {
+        const box = document.getElementById("payment-result");
+        const row = (label, value, copy) => `
+          <div class="flex justify-between items-center gap-3 py-2 border-b border-pink-100">
+            <span class="text-sm text-[#9c495e]">${label}</span>
+            <span class="font-bold text-right break-all">${esc(value)}${
+              copy
+                ? ` <button type="button" data-copy="${esc(value)}" onclick="copyText(this.dataset.copy)" class="text-primary align-middle" title="Sao chép"><span class="material-symbols-outlined text-base">content_copy</span></button>`
+                : ""
+            }</span>
+          </div>`;
+        const body =
+          view.kind === "transfer"
+            ? `
+            <div class="text-center">
+              <p class="text-sm font-semibold mb-3">Quét mã bằng app ngân hàng để chuyển khoản</p>
+              <img src="${esc(view.qrUrl)}" alt="Mã VietQR ${esc(view.ref)}" class="w-64 max-w-full mx-auto rounded-lg border border-pink-100" />
+            </div>
+            <div class="mt-4">
+              ${row("Ngân hàng", view.bankName)}
+              ${row("Số tài khoản", view.accountNo, true)}
+              ${row("Chủ tài khoản", view.accountName)}
+              ${row("Số tiền", view.amountText)}
+              ${row("Nội dung", view.content, true)}
+            </div>
+            <p class="text-xs text-[#9c495e] mt-3">Giữ nguyên nội dung chuyển khoản để phòng gym đối soát. Khóa học chuyển sang "Đang học" khi phòng gym xác nhận đã nhận tiền.</p>`
+            : `
+            <div class="text-center">
+              <span class="material-symbols-outlined text-5xl text-primary">storefront</span>
+              <p class="font-semibold mt-2">Đến quầy lễ tân, đọc mã đơn và thanh toán</p>
+            </div>
+            <div class="mt-4">
+              ${row("Mã đơn", view.ref, true)}
+              ${row("Số tiền", view.amountText)}
+            </div>
+            <p class="text-xs text-[#9c495e] mt-3">Khóa học chuyển sang "Đang học" khi lễ tân xác nhận đã nhận tiền.</p>`;
+        box.innerHTML = `${body}
+          <button type="button" onclick="finishPayment()" class="w-full mt-4 px-6 py-3 bg-primary text-white rounded-lg font-bold hover:bg-opacity-90 transition-all">
+            ${view.kind === "transfer" ? "Tôi đã chuyển khoản" : "Xong"}
+          </button>`;
+        document.getElementById("payment-choose").classList.add("hidden");
+        box.classList.remove("hidden");
+      }
 
-          if (existing) {
-            alert("Đãng ký thành công! Đang chuyển đến khóa học của tôi...");
-            showSection("courses");
-            return;
-          }
+      function copyText(text) {
+        navigator.clipboard?.writeText(text).catch(() => {});
+      }
 
-          // Get course details
-          const { data: course } = await supabaseClient
-            .from("courses")
-            .select("*")
-            .eq("id", courseId)
-            .single();
-
-          if (!course) {
-            alert("Khóa học không tồn tại!");
-            return;
-          }
-
-          // Check if course is full
-          if (course.current_students >= course.max_students) {
-            alert("Khóa học đã đầy!");
-            return;
-          }
-
-          // Create enrollment
-          const { error: enrollError } = await supabaseClient
-            .from("class_enrollments")
-            .insert({
-              user_id: currentUser.id,
-              course_id: courseId,
-              enrollment_date: new Date().toISOString(),
-              status: "active",
-              payment_status: "paid",
-              payment_date: new Date().toISOString(),
-              progress_percentage: 0,
-            });
-
-          if (enrollError) throw enrollError;
-
-
-          alert("Đăng ký khóa học thành công!");
-
-          // Reload all data to refresh student counts everywhere
-          await loadDashboardData();
-        } catch (error) {
-          console.error("Error enrolling course:", error);
-          alert("Không thể đăng ký khóa học!");
-        }
+      async function finishPayment() {
+        paymentCourseIds = [];
+        selectPaymentMethod(null);
+        await loadMyCourses();
+        showSection("courses");
+        switchCourseTab("pending");
       }
 
       async function cancelEnrollment(enrollmentId) {
@@ -2518,6 +2094,16 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         }
       }
 
+      // Tab "Chờ thanh toán": nhắc giỏ hàng còn khóa chưa tạo đơn
+      function cartBanner() {
+        if (currentCourseTab !== "pending" || shoppingCart.length === 0) return "";
+        return `
+          <div class="col-span-2 flex items-center justify-between gap-3 bg-pink-50 border border-pink-100 rounded-xl p-4">
+            <span class="text-sm text-[#9c495e]">Giỏ hàng còn ${shoppingCart.length} khóa chưa thanh toán.</span>
+            <button onclick="openCartModal()" class="px-4 py-2 bg-primary text-white rounded-lg font-bold text-sm">Mở giỏ hàng</button>
+          </div>`;
+      }
+
       function displayMyCourses(courses) {
         const container = document.getElementById("my-courses-grid");
 
@@ -2530,11 +2116,11 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           } else if (currentCourseTab === "pending") {
             emptyMessage = "Không có khóa học chờ thanh toán";
           }
-          container.innerHTML = `<p class="col-span-2 text-[#9c495e] text-center py-8">${emptyMessage}</p>`;
+          container.innerHTML = cartBanner() + `<p class="col-span-2 text-[#9c495e] text-center py-8">${emptyMessage}</p>`;
           return;
         }
 
-        container.innerHTML = courses
+        container.innerHTML = cartBanner() + courses
           ?.map(
             (e) => `
                     <div class="bg-white rounded-xl border border-pink-100 shadow-sm overflow-hidden">
@@ -2565,7 +2151,8 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                                 </div>
                                 <div class="flex items-center gap-2 text-sm">
                                     <span class="material-symbols-outlined text-sm text-primary">payments</span>
-                                    <span class="font-bold text-primary">${parseFloat(e.courses.price).toLocaleString("vi-VN")}đ</span>
+                                    <span class="font-bold text-primary">${parseFloat(e.payment_amount ?? e.courses.price).toLocaleString("vi-VN")}đ</span>
+                                    ${e.status === "pending" && e.payment_ref ? `<span class="text-xs text-[#9c495e]">· Mã đơn ${esc(e.payment_ref)} · ${e.payment_method === "cash" ? "Tiền mặt" : "Chuyển khoản"}</span>` : ""}
                                 </div>
                             </div>
                             <div class="flex gap-2">
@@ -2583,7 +2170,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                                 `
                                 }
                                 ${
-                                  e.status === "active"
+                                  e.status === "active" || e.status === "pending"
                                     ? `
                                     <button onclick="cancelEnrollment('${e.id}')" class="px-4 py-3 bg-red-50 text-red-600 rounded-lg font-bold hover:bg-red-100 transition-all">
                                         Hủy
@@ -2623,95 +2210,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         );
         activeTab.classList.add("font-bold", "text-primary", "border-primary");
 
-        // If pending tab, load cart items
-        if (tab === "pending") {
-          await loadCartItemsForTab();
-        } else {
-          // Filter and display enrolled courses
-          filterMyCourses();
-        }
-      }
-
-      async function loadCartItemsForTab() {
-        const container = document.getElementById("my-courses-grid");
-
-        if (shoppingCart.length === 0) {
-          container.innerHTML = `
-            <div class="col-span-2 text-center py-12">
-              <span class="material-symbols-outlined text-6xl text-[#9c495e] mb-4">shopping_cart</span>
-              <p class="text-[#9c495e] text-lg mb-4">Giỏ hàng của bạn đang trống</p>
-              <button
-                onclick="switchCourseTab('active'); showSection('available-courses')"
-                class="px-6 py-2 bg-primary text-white rounded-lg font-bold hover:bg-opacity-90 transition-all"
-              >
-                Khám phá khóa học
-              </button>
-            </div>
-          `;
-          return;
-        }
-
-        try {
-          // Fetch course details for items in cart
-          const { data: courses, error } = await supabaseClient
-            .from("courses")
-            .select("*")
-            .in("id", shoppingCart);
-
-          if (error) throw error;
-
-          container.innerHTML = courses
-            .map(
-              (course) => `
-            <div class="bg-white rounded-xl border border-pink-100 shadow-sm overflow-hidden">
-              <div class="h-40 bg-cover bg-center" style="background-image: url('${course.image_url}')"></div>
-              <div class="p-6">
-                <div class="flex items-center gap-2 mb-3">
-                  <span class="px-3 py-1 text-xs font-bold rounded-full bg-yellow-100 text-yellow-700">CHỜ THANH TOÁN</span>
-                  <span class="px-3 py-1 text-xs font-bold rounded-full bg-pink-100 text-primary">
-                    ${course.level === "beginner" ? "Mới bắt đầu" : course.level === "intermediate" ? "Trung cấp" : "Nâng cao"}
-                  </span>
-                </div>
-                <h3 class="font-bold text-lg mb-2">${course.course_name}</h3>
-                <p class="text-sm text-[#9c495e] mb-4">${course.description?.substring(0, 80) || ""}...</p>
-                <div class="space-y-2 mb-4">
-                  <div class="flex items-center gap-2 text-sm text-[#9c495e]">
-                    <span class="material-symbols-outlined text-sm">schedule</span>
-                    <span>${course.duration_weeks} tuần</span>
-                  </div>
-                  <div class="flex items-center gap-2 text-sm text-[#9c495e]">
-                    <span class="material-symbols-outlined text-sm">people</span>
-                    <span>${course.current_students || 0}/${course.max_students} học viên</span>
-                  </div>
-                  <div class="flex items-center gap-2 text-sm">
-                    <span class="material-symbols-outlined text-sm text-primary">payments</span>
-                    <span class="font-bold text-primary">${parseFloat(course.price).toLocaleString("vi-VN")}đ</span>
-                  </div>
-                </div>
-                <div class="flex gap-2">
-                  <button 
-                    onclick="goToPayment('${course.id}')" 
-                    class="flex-1 px-4 py-3 bg-primary text-white rounded-lg font-bold hover:bg-opacity-90 transition-all"
-                  >
-                    Thanh toán ngay
-                  </button>
-                  <button 
-                    onclick="removeFromCart('${course.id}'); switchCourseTab('pending')" 
-                    class="px-4 py-3 bg-red-50 text-red-600 rounded-lg font-bold hover:bg-red-100 transition-all"
-                  >
-                    Xóa
-                  </button>
-                </div>
-              </div>
-            </div>
-          `,
-            )
-            .join("");
-        } catch (error) {
-          console.error("Error loading cart items:", error);
-          container.innerHTML =
-            '<p class="col-span-2 text-red-500 text-center py-8">Không thể tải giỏ hàng. Vui lòng thử lại!</p>';
-        }
+        filterMyCourses();
       }
 
       function filterMyCourses() {
@@ -2727,9 +2226,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         } else if (currentCourseTab === "completed") {
           filtered = filtered.filter((e) => e.status === "completed");
         } else if (currentCourseTab === "pending") {
-          filtered = filtered.filter(
-            (e) => e.payment_status === "pending" || e.status === "pending",
-          );
+          filtered = filtered.filter((e) => e.status === "pending");
         }
 
         // Filter by search term
@@ -3543,40 +3040,14 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         }
       }
 
-      // Checkout - enroll multiple courses
+      // Thanh toán cả giỏ: một đơn, một mã QR cho tổng tiền
       async function checkoutCart() {
         if (shoppingCart.length === 0) {
           alert("Giỏ hàng trống!");
           return;
         }
-
-        // Get total amount
-        try {
-          const { data: courses } = await supabaseClient
-            .from("courses")
-            .select("price")
-            .in("id", shoppingCart);
-
-          const total = courses.reduce((sum, course) => sum + course.price, 0);
-
-          // Store cart info for payment
-          pendingCourse = {
-            isCart: true,
-            courseIds: [...shoppingCart],
-            amount: total,
-          };
-
-          console.log(
-            "Checkout cart - set pendingCourse for multiple courses:",
-            pendingCourse,
-          );
-
-          closeCartModal();
-          showSection("payment");
-        } catch (error) {
-          console.error("Error preparing checkout:", error);
-          alert("Không thể thanh toán. Vui lòng thử lại!");
-        }
+        closeCartModal();
+        await openPayment([...shoppingCart]);
       }
 
       // Close roadmap modal
@@ -3755,9 +3226,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         </div>
       </div>
     </div>
+    <script src="js/payment-config.js?v=20261207"></script>
     <script type="module">
       // Realtime: khóa học, lịch, đăng ký đổi thì tải lại số liệu và mục đang mở (trừ lúc đang thanh toán)
       import { watchTables } from "./js/realtime.mjs";
+      import * as gymPayment from "./js/payment.mjs?v=20261207";
+      window.gymPayment = gymPayment;
       if (window.supabaseClient) {
         watchTables(window.supabaseClient, ["courses", "schedules", "class_enrollments"], () => {
           loadDashboardData();

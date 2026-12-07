@@ -21,7 +21,7 @@ import psycopg2  # noqa: E402
 
 from student_assitant.config import DB_CONFIG  # noqa: E402
 
-MIGRATION = ROOT / "sql" / "migrations" / "001_rls_realtime.sql"
+MIGRATIONS = sorted((ROOT / "sql" / "migrations").glob("*.sql"))
 REALTIME_TABLES = {"courses", "schedules", "class_enrollments", "course_lessons", "lesson_plans"}
 RLS_TABLES = REALTIME_TABLES | {"users"}
 DENIED = "DENIED"  # lỗi quyền 42501: thiếu grant, vi phạm policy, hoặc trigger/function chặn
@@ -184,15 +184,20 @@ def matrix_checks(cur, ids):
         ("user", "enrollments: chỉ của mình", "select user_id::text from class_enrollments", (),
          described(f"{t['user_enrollments']} dòng của mình",
                    lambda r: len(r) == t["user_enrollments"] and all(x[0] == u for x in r))),
-        ("user", "đăng ký khóa + trigger sĩ số",
-         "insert into class_enrollments (user_id, course_id, status) values (%s, %s, 'active');"
-         " select current_students from courses where id = %s", (u, ids["course_free"], ids["course_free"]),
-         described(f"current_students = {t['free_count']} + 1", lambda r: r[0][0] == t["free_count"] + 1)),
+        ("user", "tạo đơn qua create_payment (chưa tính sĩ số)",
+         "select create_payment(array[%s]::uuid[], 'transfer');"
+         " select current_students from courses where id = %s", (ids["course_free"], ids["course_free"]),
+         described(f"current_students = {t['free_count']}", lambda r: r[0][0] == t["free_count"])),
+        ("user", "tự chèn enrollment của mình",
+         "insert into class_enrollments (user_id, course_id, status) values (%s, %s, 'active')",
+         (u, ids["course_free"]), DENIED),
         ("user", "đăng ký hộ người khác",
          "insert into class_enrollments (user_id, course_id, status) values (%s, %s, 'active')",
          (s, ids["course_free"]), DENIED),
         ("user", "sửa enrollment của mình", "update class_enrollments set notes = 'rls' where user_id = %s", (u,),
-         t["user_enrollments"]),
+         DENIED),
+        ("user", "tự đánh dấu đã thanh toán",
+         "update class_enrollments set payment_status = 'paid' where user_id = %s", (u,), DENIED),
         ("user", "sửa enrollment người khác", "update class_enrollments set notes = 'rls' where user_id <> %s",
          (u,), 0),
         ("user", "xóa enrollment của mình", "delete from class_enrollments where user_id = %s", (u,), 0),
@@ -370,7 +375,8 @@ def main():
     conn = psycopg2.connect(**DB_CONFIG)
     try:
         cur = conn.cursor()
-        cur.execute(MIGRATION.read_text(encoding="utf-8"))
+        for migration in MIGRATIONS:
+            cur.execute(migration.read_text(encoding="utf-8"))
         ids = setup_fixtures(cur)
         matrix_checks(cur, ids)
         admin_reset_check(cur, ids)
