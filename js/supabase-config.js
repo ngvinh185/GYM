@@ -67,6 +67,20 @@ if (typeof window.supabase === "undefined") {
   }
 }
 
+// RLS lọc update/delete/upsert không được phép còn 0 dòng mà không báo lỗi, nên trang sẽ báo
+// "thành công" cho thay đổi không xảy ra. Bọc lệnh ghi: trả `{ data, error }` như supabase-js,
+// 0 dòng thì `error`. Dùng: `const { error } = await mustChange(q)`.
+window.mustChange = async (query) => {
+  const { data, error } = await query.select("id");
+  if (error) return { data: null, error };
+  if (!data?.length)
+    return {
+      data: null,
+      error: new Error("Không có quyền thực hiện, hoặc dữ liệu không còn tồn tại."),
+    };
+  return { data, error: null };
+};
+
 // =====================================================
 // HƯỚNG DẪN LẤY THÔNG TIN SUPABASE
 // =====================================================

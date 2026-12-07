@@ -1180,7 +1180,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
 
     <!-- JavaScript -->
     <script src="js/session.js"></script>
-    <script src="js/supabase-config.js?v=20261207"></script>
+    <script src="js/supabase-config.js?v=20261207b"></script>
     <script src="js/auth.js?v=20261207"></script>
     <script>
       // Check authentication
@@ -1522,10 +1522,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
       async function removeStudent(enrollmentId) {
         if (confirm("Bạn có chắc muốn xóa học viên này khỏi lớp?")) {
           try {
-            const { error } = await supabaseClient
-              .from("class_enrollments")
-              .update({ status: "cancelled" })
-              .eq("id", enrollmentId);
+            const { error } = await mustChange(
+              supabaseClient
+                .from("class_enrollments")
+                .update({ status: "cancelled" })
+                .eq("id", enrollmentId),
+            );
 
             if (error) throw error;
             alert("Đã xóa học viên thành công!");
@@ -1959,10 +1961,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           };
 
           try {
-            const { error } = await supabaseClient
-              .from("courses")
-              .update(courseData)
-              .eq("id", courseId);
+            const { error } = await mustChange(
+              supabaseClient
+                .from("courses")
+                .update(courseData)
+                .eq("id", courseId),
+            );
 
             if (error) throw error;
 
@@ -2184,10 +2188,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         if (!confirm("Bạn có chắc muốn xóa buổi học này?")) return;
 
         try {
-          const { error } = await supabaseClient
-            .from("course_lessons")
-            .delete()
-            .eq("id", lessonId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("course_lessons")
+              .delete()
+              .eq("id", lessonId),
+          );
 
           if (error) throw error;
 
@@ -2221,10 +2227,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
             let error;
             if (lessonId) {
               // Update existing lesson
-              ({ error } = await supabaseClient
-                .from("course_lessons")
-                .update(lessonData)
-                .eq("id", lessonId));
+              ({ error } = await mustChange(
+                supabaseClient
+                  .from("course_lessons")
+                  .update(lessonData)
+                  .eq("id", lessonId),
+              ));
             } else {
               // Create new lesson
               ({ error } = await supabaseClient
@@ -2311,10 +2319,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           };
 
           try {
-            const { error } = await supabaseClient
-              .from("users")
-              .update(profileData)
-              .eq("id", currentUser.id);
+            const { error } = await mustChange(
+              supabaseClient
+                .from("users")
+                .update(profileData)
+                .eq("id", currentUser.id),
+            );
 
             if (error) throw error;
 

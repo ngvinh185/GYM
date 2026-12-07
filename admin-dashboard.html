@@ -1027,7 +1027,7 @@
 
     <!-- JavaScript -->
     <script src="js/session.js"></script>
-    <script src="js/supabase-config.js?v=20261207"></script>
+    <script src="js/supabase-config.js?v=20261207b"></script>
     <script src="js/auth.js?v=20261207"></script>
     <script>
       const USER_SAFE_SELECT =
@@ -2345,22 +2345,26 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
 
         try {
           // Remove coach from courses
+          // mustChange: bulk clear, 0 rows is right when the coach has no courses
           await supabaseClient
             .from("courses")
             .update({ coach_id: null })
             .eq("coach_id", coachId);
 
           // Remove coach from schedules
+          // mustChange: bulk clear, 0 rows is right when the coach has no schedules
           await supabaseClient
             .from("schedules")
             .update({ coach_id: null })
             .eq("coach_id", coachId);
 
           // Delete the coach (change role back to user)
-          const { error } = await supabaseClient
-            .from("users")
-            .update({ role: "user" })
-            .eq("id", coachId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("users")
+              .update({ role: "user" })
+              .eq("id", coachId),
+          );
 
           if (error) {
             console.error("Error deleting coach:", error);
@@ -2437,13 +2441,15 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         if (!confirm("Bạn có chắc muốn chấp nhận yêu cầu làm Coach?")) return;
 
         try {
-          const { error } = await supabaseClient
-            .from("users")
-            .update({
-              role: "coach",
-              requested_role: null,
-            })
-            .eq("id", userId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("users")
+              .update({
+                role: "coach",
+                requested_role: null,
+              })
+              .eq("id", userId),
+          );
 
           if (error) {
             console.error("Error approving coach request:", error);
@@ -2465,12 +2471,14 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         if (!confirm("Bạn có chắc muốn từ chối yêu cầu làm Coach?")) return;
 
         try {
-          const { error } = await supabaseClient
-            .from("users")
-            .update({
-              requested_role: null,
-            })
-            .eq("id", userId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("users")
+              .update({
+                requested_role: null,
+              })
+              .eq("id", userId),
+          );
 
           if (error) {
             console.error("Error rejecting coach request:", error);
@@ -2493,10 +2501,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           return;
 
         try {
-          const { error } = await supabaseClient
-            .from("users")
-            .delete()
-            .eq("id", userId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("users")
+              .delete()
+              .eq("id", userId),
+          );
 
           if (error) {
             console.error("Error deleting user:", error);
@@ -2518,10 +2528,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         if (!confirm(`Bạn có chắc muốn ${action} tài khoản này?`)) return;
 
         try {
-          const { error } = await supabaseClient
-            .from("users")
-            .update({ is_active: newStatus })
-            .eq("id", userId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("users")
+              .update({ is_active: newStatus })
+              .eq("id", userId),
+          );
 
           if (error) {
             console.error("Error toggling user status:", error);
@@ -2795,10 +2807,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         if (!confirm("Bạn có chắc muốn xóa lịch học này?")) return;
 
         try {
-          const { error } = await supabaseClient
-            .from("schedules")
-            .delete()
-            .eq("id", scheduleId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("schedules")
+              .delete()
+              .eq("id", scheduleId),
+          );
 
           if (error) {
             console.error("Error deleting schedule:", error);
@@ -2869,17 +2883,19 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           const roomNumber = prompt("Phòng:", schedule.room_number || "");
 
           // Update schedule
-          const { error } = await supabaseClient
-            .from("schedules")
-            .update({
-              title: title,
-              day_of_week: day,
-              start_time: startTime + ":00",
-              end_time: endTime + ":00",
-              location: location || null,
-              room_number: roomNumber || null,
-            })
-            .eq("id", scheduleId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("schedules")
+              .update({
+                title: title,
+                day_of_week: day,
+                start_time: startTime + ":00",
+                end_time: endTime + ":00",
+                location: location || null,
+                room_number: roomNumber || null,
+              })
+              .eq("id", scheduleId),
+          );
 
           if (error) {
             console.error("Error updating schedule:", error);
@@ -3012,10 +3028,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           return;
 
         try {
-          const { error } = await supabaseClient
-            .from("class_enrollments")
-            .delete()
-            .eq("id", enrollmentId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("class_enrollments")
+              .delete()
+              .eq("id", enrollmentId),
+          );
 
           if (error) {
             console.error("Error deleting enrollment:", error);
@@ -3046,10 +3064,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         }
 
         try {
-          const { error } = await supabaseClient
-            .from("class_enrollments")
-            .update({ status: newStatus.toLowerCase() })
-            .eq("id", enrollmentId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("class_enrollments")
+              .update({ status: newStatus.toLowerCase() })
+              .eq("id", enrollmentId),
+          );
 
           if (error) {
             console.error("Error updating status:", error);
@@ -3341,10 +3361,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         try {
           if (scheduleId) {
             // Update existing
-            const { error } = await supabaseClient
-              .from("schedules")
-              .update(scheduleData)
-              .eq("id", scheduleId);
+            const { error } = await mustChange(
+              supabaseClient
+                .from("schedules")
+                .update(scheduleData)
+                .eq("id", scheduleId),
+            );
             if (error) throw error;
           } else {
             // Insert new
@@ -3367,10 +3389,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         if (!confirm("Bạn có chắc muốn xóa lịch học này?")) return;
 
         try {
-          const { error } = await supabaseClient
-            .from("schedules")
-            .delete()
-            .eq("id", scheduleId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("schedules")
+              .delete()
+              .eq("id", scheduleId),
+          );
 
           if (error) throw error;
 
@@ -3415,10 +3439,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
             let error;
             if (courseId) {
               // Update existing course
-              ({ error } = await supabaseClient
-                .from("courses")
-                .update(courseData)
-                .eq("id", courseId));
+              ({ error } = await mustChange(
+                supabaseClient
+                  .from("courses")
+                  .update(courseData)
+                  .eq("id", courseId),
+              ));
             } else {
               // Create new course
               courseData.current_students = 0;
@@ -3450,19 +3476,23 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         ) {
           try {
             // Delete related schedules first
+            // mustChange: bulk delete, 0 rows is right when the course has no schedules
             await supabaseClient.from("schedules").delete().eq("course_id", id);
 
             // Delete related enrollments
+            // mustChange: bulk delete, 0 rows is right when the course has no enrollments
             await supabaseClient
               .from("class_enrollments")
               .delete()
               .eq("course_id", id);
 
             // Delete the course
-            const { error } = await supabaseClient
-              .from("courses")
-              .delete()
-              .eq("id", id);
+            const { error } = await mustChange(
+              supabaseClient
+                .from("courses")
+                .delete()
+                .eq("id", id),
+            );
 
             if (error) throw error;
             alert("Đã xóa khóa học thành công!");
