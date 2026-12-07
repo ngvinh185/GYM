@@ -216,7 +216,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
               <!-- Search Suggestions Dropdown -->
               <div
                 id="search-suggestions"
-                class="hidden absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-xl border border-pink-100 max-h-96 overflow-y-auto z-50"
+                class="hidden absolute top-full right-0 w-80 max-w-[calc(100vw-2rem)] mt-2 bg-white rounded-xl shadow-xl border border-pink-100 max-h-96 overflow-y-auto overflow-x-hidden z-50"
               >
                 <div id="suggestions-list"></div>
               </div>
@@ -1357,8 +1357,9 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
     </div>
 
     <!-- JavaScript -->
-    <script src="js/supabase-config.js"></script>
-    <script src="js/auth.js?v=20260408"></script>
+    <script src="js/session.js?v=20261207c"></script>
+    <script src="js/supabase-config.js?v=20261207b"></script>
+    <script src="js/auth.js?v=20261207c"></script>
     <script>
       // Check authentication
       const currentUser = requireAuth();
@@ -2253,21 +2254,24 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
 
                 if (existingEnrollment) {
                   // Update existing enrollment
-                  await supabaseClient
-                    .from("class_enrollments")
-                    .update({
-                      enrollment_date: new Date().toISOString(),
-                      status: "active",
-                      payment_status: "paid",
-                      payment_method: selectedPaymentMethod,
-                      payment_date: new Date().toISOString(),
-                      notes: `Thanh toán qua ${selectedPaymentMethod === "qr" ? "QR Code" : "Thẻ tín dụng"}`,
-                    })
-                    .eq("user_id", currentUser.id)
-                    .eq("course_id", courseId);
+                  const { error } = await mustChange(
+                    supabaseClient
+                      .from("class_enrollments")
+                      .update({
+                        enrollment_date: new Date().toISOString(),
+                        status: "active",
+                        payment_status: "paid",
+                        payment_method: selectedPaymentMethod,
+                        payment_date: new Date().toISOString(),
+                        notes: `Thanh toán qua ${selectedPaymentMethod === "qr" ? "QR Code" : "Thẻ tín dụng"}`,
+                      })
+                      .eq("user_id", currentUser.id)
+                      .eq("course_id", courseId),
+                  );
+                  if (error) throw error;
                 } else {
                   // Create new enrollment
-                  await supabaseClient.from("class_enrollments").insert({
+                  const { error } = await supabaseClient.from("class_enrollments").insert({
                     user_id: currentUser.id,
                     course_id: courseId,
                     enrollment_date: new Date().toISOString(),
@@ -2277,6 +2281,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                     payment_date: new Date().toISOString(),
                     notes: `Thanh toán qua ${selectedPaymentMethod === "qr" ? "QR Code" : "Thẻ tín dụng"}`,
                   });
+                  if (error) throw error;
                 }
 
                 successCount++;
@@ -2312,18 +2317,20 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
 
             if (existingEnrollment) {
               // Update existing enrollment
-              const { error } = await supabaseClient
-                .from("class_enrollments")
-                .update({
-                  enrollment_date: new Date().toISOString(),
-                  status: "active",
-                  payment_status: "paid",
-                  payment_method: selectedPaymentMethod,
-                  payment_date: new Date().toISOString(),
-                  notes: `Thanh toán ${paymentAmount.toLocaleString("vi-VN")}đ qua ${selectedPaymentMethod === "qr" ? "QR Code" : "Thẻ tín dụng"}`,
-                })
-                .eq("user_id", currentUser.id)
-                .eq("course_id", pendingCourse.id);
+              const { error } = await mustChange(
+                supabaseClient
+                  .from("class_enrollments")
+                  .update({
+                    enrollment_date: new Date().toISOString(),
+                    status: "active",
+                    payment_status: "paid",
+                    payment_method: selectedPaymentMethod,
+                    payment_date: new Date().toISOString(),
+                    notes: `Thanh toán ${paymentAmount.toLocaleString("vi-VN")}đ qua ${selectedPaymentMethod === "qr" ? "QR Code" : "Thẻ tín dụng"}`,
+                  })
+                  .eq("user_id", currentUser.id)
+                  .eq("course_id", pendingCourse.id),
+              );
 
               enrollError = error;
             } else {
@@ -2469,13 +2476,15 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           }
 
           // Update enrollment status to cancelled
-          const { error: updateError } = await supabaseClient
-            .from("class_enrollments")
-            .update({
-              status: "cancelled",
-              updated_at: new Date().toISOString(),
-            })
-            .eq("id", enrollmentId);
+          const { error: updateError } = await mustChange(
+            supabaseClient
+              .from("class_enrollments")
+              .update({
+                status: "cancelled",
+                updated_at: new Date().toISOString(),
+              })
+              .eq("id", enrollmentId),
+          );
 
           if (updateError) throw updateError;
 
@@ -3107,11 +3116,13 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
             avatar_url: avatarValue ? avatarValue : null,
           };
 
-          // không .select(): trả về "*" sẽ đụng password_hash, cột không ai được đọc
-          const { error } = await supabaseClient
-            .from("users")
-            .update(updateData)
-            .eq("id", currentUser.id);
+          // mustChange chỉ đọc lại cột id: "*" sẽ đụng password_hash, cột không ai được đọc
+          const { error } = await mustChange(
+            supabaseClient
+              .from("users")
+              .update(updateData)
+              .eq("id", currentUser.id),
+          );
 
           if (error) throw error;
 

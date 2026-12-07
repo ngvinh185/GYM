@@ -1026,8 +1026,9 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="js/supabase-config.js?v=20260408e"></script>
-    <script src="js/auth.js?v=20260408e"></script>
+    <script src="js/session.js?v=20261207c"></script>
+    <script src="js/supabase-config.js?v=20261207b"></script>
+    <script src="js/auth.js?v=20261207c"></script>
     <script>
       const USER_SAFE_SELECT =
         "id, email, full_name, phone, avatar_url, date_of_birth, gender, address, role, is_active, bio, specialization, years_of_experience, certification, requested_role, created_at, updated_at";
@@ -2271,7 +2272,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                 `https://ui-avatars.com/api/?name=${encodeURIComponent(coach.full_name || "Coach")}&background=1b232b&color=c6f052`,
               );
               return `
-                  <div class="bg-white p-6 rounded-xl border border-pink-100 shadow-sm hover:shadow-md transition-shadow">
+                  <div onclick="showCoachDetail('${coach.id}')" class="bg-white p-6 rounded-xl border border-pink-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
                     <div class="flex items-center gap-4 mb-4">
                       <div class="size-16 rounded-full bg-cover bg-center border-2 border-primary/20" style="background-image: url('${coachAvatar}')"></div>
                       <div class="flex-1">
@@ -2290,7 +2291,10 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                           ? "bg-green-100 text-green-700"
                           : "bg-red-100 text-red-700"
                       }">${coach.is_active ? "Hoạt động" : "Không hoạt động"}</span>
-                      <div class="flex gap-2">
+                      <div class="flex gap-2" onclick="event.stopPropagation()">
+                        <button onclick="showCoachDetail('${coach.id}')" class="px-3 py-1 text-xs font-bold text-primary hover:bg-pink-50 rounded-lg transition" title="Xem chi tiết" aria-label="Xem chi tiết huấn luyện viên">
+                          <span class="material-symbols-outlined text-sm">visibility</span>
+                        </button>
                         <button onclick="toggleUserStatus('${coach.id}', ${!coach.is_active})" class="px-3 py-1 text-xs font-bold ${
                           coach.is_active
                             ? "text-orange-600 hover:bg-orange-50"
@@ -2344,22 +2348,26 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
 
         try {
           // Remove coach from courses
+          // mustChange: bulk clear, 0 rows is right when the coach has no courses
           await supabaseClient
             .from("courses")
             .update({ coach_id: null })
             .eq("coach_id", coachId);
 
           // Remove coach from schedules
+          // mustChange: bulk clear, 0 rows is right when the coach has no schedules
           await supabaseClient
             .from("schedules")
             .update({ coach_id: null })
             .eq("coach_id", coachId);
 
           // Delete the coach (change role back to user)
-          const { error } = await supabaseClient
-            .from("users")
-            .update({ role: "user" })
-            .eq("id", coachId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("users")
+              .update({ role: "user" })
+              .eq("id", coachId),
+          );
 
           if (error) {
             console.error("Error deleting coach:", error);
@@ -2436,13 +2444,15 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         if (!confirm("Bạn có chắc muốn chấp nhận yêu cầu làm Coach?")) return;
 
         try {
-          const { error } = await supabaseClient
-            .from("users")
-            .update({
-              role: "coach",
-              requested_role: null,
-            })
-            .eq("id", userId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("users")
+              .update({
+                role: "coach",
+                requested_role: null,
+              })
+              .eq("id", userId),
+          );
 
           if (error) {
             console.error("Error approving coach request:", error);
@@ -2464,12 +2474,14 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         if (!confirm("Bạn có chắc muốn từ chối yêu cầu làm Coach?")) return;
 
         try {
-          const { error } = await supabaseClient
-            .from("users")
-            .update({
-              requested_role: null,
-            })
-            .eq("id", userId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("users")
+              .update({
+                requested_role: null,
+              })
+              .eq("id", userId),
+          );
 
           if (error) {
             console.error("Error rejecting coach request:", error);
@@ -2492,10 +2504,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           return;
 
         try {
-          const { error } = await supabaseClient
-            .from("users")
-            .delete()
-            .eq("id", userId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("users")
+              .delete()
+              .eq("id", userId),
+          );
 
           if (error) {
             console.error("Error deleting user:", error);
@@ -2517,10 +2531,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         if (!confirm(`Bạn có chắc muốn ${action} tài khoản này?`)) return;
 
         try {
-          const { error } = await supabaseClient
-            .from("users")
-            .update({ is_active: newStatus })
-            .eq("id", userId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("users")
+              .update({ is_active: newStatus })
+              .eq("id", userId),
+          );
 
           if (error) {
             console.error("Error toggling user status:", error);
@@ -2712,6 +2728,8 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
             </div>
           `;
 
+          // khung modal dùng chung với chi tiết HLV
+          document.querySelector("#user-detail-modal h2").textContent = "Thông Tin Chi Tiết Người Dùng";
           document.getElementById("user-detail-content").innerHTML = content;
           document
             .getElementById("user-detail-modal")
@@ -2794,10 +2812,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         if (!confirm("Bạn có chắc muốn xóa lịch học này?")) return;
 
         try {
-          const { error } = await supabaseClient
-            .from("schedules")
-            .delete()
-            .eq("id", scheduleId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("schedules")
+              .delete()
+              .eq("id", scheduleId),
+          );
 
           if (error) {
             console.error("Error deleting schedule:", error);
@@ -2868,17 +2888,19 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           const roomNumber = prompt("Phòng:", schedule.room_number || "");
 
           // Update schedule
-          const { error } = await supabaseClient
-            .from("schedules")
-            .update({
-              title: title,
-              day_of_week: day,
-              start_time: startTime + ":00",
-              end_time: endTime + ":00",
-              location: location || null,
-              room_number: roomNumber || null,
-            })
-            .eq("id", scheduleId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("schedules")
+              .update({
+                title: title,
+                day_of_week: day,
+                start_time: startTime + ":00",
+                end_time: endTime + ":00",
+                location: location || null,
+                room_number: roomNumber || null,
+              })
+              .eq("id", scheduleId),
+          );
 
           if (error) {
             console.error("Error updating schedule:", error);
@@ -3011,10 +3033,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           return;
 
         try {
-          const { error } = await supabaseClient
-            .from("class_enrollments")
-            .delete()
-            .eq("id", enrollmentId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("class_enrollments")
+              .delete()
+              .eq("id", enrollmentId),
+          );
 
           if (error) {
             console.error("Error deleting enrollment:", error);
@@ -3045,10 +3069,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         }
 
         try {
-          const { error } = await supabaseClient
-            .from("class_enrollments")
-            .update({ status: newStatus.toLowerCase() })
-            .eq("id", enrollmentId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("class_enrollments")
+              .update({ status: newStatus.toLowerCase() })
+              .eq("id", enrollmentId),
+          );
 
           if (error) {
             console.error("Error updating status:", error);
@@ -3340,10 +3366,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         try {
           if (scheduleId) {
             // Update existing
-            const { error } = await supabaseClient
-              .from("schedules")
-              .update(scheduleData)
-              .eq("id", scheduleId);
+            const { error } = await mustChange(
+              supabaseClient
+                .from("schedules")
+                .update(scheduleData)
+                .eq("id", scheduleId),
+            );
             if (error) throw error;
           } else {
             // Insert new
@@ -3366,10 +3394,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         if (!confirm("Bạn có chắc muốn xóa lịch học này?")) return;
 
         try {
-          const { error } = await supabaseClient
-            .from("schedules")
-            .delete()
-            .eq("id", scheduleId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("schedules")
+              .delete()
+              .eq("id", scheduleId),
+          );
 
           if (error) throw error;
 
@@ -3414,10 +3444,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
             let error;
             if (courseId) {
               // Update existing course
-              ({ error } = await supabaseClient
-                .from("courses")
-                .update(courseData)
-                .eq("id", courseId));
+              ({ error } = await mustChange(
+                supabaseClient
+                  .from("courses")
+                  .update(courseData)
+                  .eq("id", courseId),
+              ));
             } else {
               // Create new course
               courseData.current_students = 0;
@@ -3449,19 +3481,23 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         ) {
           try {
             // Delete related schedules first
+            // mustChange: bulk delete, 0 rows is right when the course has no schedules
             await supabaseClient.from("schedules").delete().eq("course_id", id);
 
             // Delete related enrollments
+            // mustChange: bulk delete, 0 rows is right when the course has no enrollments
             await supabaseClient
               .from("class_enrollments")
               .delete()
               .eq("course_id", id);
 
             // Delete the course
-            const { error } = await supabaseClient
-              .from("courses")
-              .delete()
-              .eq("id", id);
+            const { error } = await mustChange(
+              supabaseClient
+                .from("courses")
+                .delete()
+                .eq("id", id),
+            );
 
             if (error) throw error;
             alert("Đã xóa khóa học thành công!");
@@ -3480,6 +3516,94 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
     <script type="module">
       // Realtime: dữ liệu đổi ở nơi khác thì tải lại số liệu và mục đang mở
       import { watchTables } from "./js/realtime.mjs";
+      import { loadCoachDetail } from "./js/coach-detail.mjs?v=20261207c";
+
+      // Hồ sơ đầy đủ + khóa học đang dạy của một HLV, mở trong khung modal chi tiết người dùng.
+      window.showCoachDetail = async (coachId) => {
+        const { coach, courses, error } = await loadCoachDetail(window.supabaseClient, coachId);
+        if (error || !coach) {
+          console.error("Error loading coach detail:", error);
+          alert("Không thể tải thông tin huấn luyện viên!");
+          return;
+        }
+        const e = escapeHtml;
+        const date = (d) => (d ? new Date(d).toLocaleDateString("vi-VN") : "Chưa cập nhật");
+        const field = (label, value) => `
+          <div>
+            <label class="text-xs font-bold text-[#9c495e] uppercase">${label}</label>
+            <p class="text-sm font-semibold text-[#1c0d11] mt-1">${e(value || "Chưa cập nhật")}</p>
+          </div>`;
+        const avatar = safeImageUrl(
+          coach.avatar_url,
+          `https://ui-avatars.com/api/?name=${encodeURIComponent(coach.full_name || "Coach")}&background=1b232b&color=c6f052`,
+        );
+        const gender = { male: "Nam", female: "Nữ", other: "Khác" }[coach.gender] || coach.gender;
+
+        document.querySelector("#user-detail-modal h2").textContent = "Thông Tin Huấn Luyện Viên";
+        document.getElementById("user-detail-content").innerHTML = `
+          <div class="space-y-6">
+            <div class="flex items-start gap-6 p-6 bg-gradient-to-r from-pink-50 to-purple-50 rounded-xl">
+              <div class="size-24 shrink-0 rounded-full bg-cover bg-center border-4 border-white shadow-lg" style="background-image: url('${e(avatar)}')"></div>
+              <div class="flex-1">
+                <h3 class="text-2xl font-bold text-[#1c0d11] mb-2">${e(coach.full_name)}</h3>
+                <div class="flex flex-wrap gap-2 mb-3">
+                  ${coach.specialization ? `<span class="px-3 py-1 text-xs font-bold rounded-full bg-blue-100 text-blue-700">${e(coach.specialization)}</span>` : ""}
+                  <span class="px-3 py-1 text-xs font-bold rounded-full ${coach.is_active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}">${coach.is_active ? "Đang hoạt động" : "Không hoạt động"}</span>
+                </div>
+                ${coach.bio ? `<p class="text-sm text-[#9c495e]">${e(coach.bio)}</p>` : ""}
+              </div>
+            </div>
+
+            <div class="bg-white border border-pink-100 rounded-xl p-6">
+              <h4 class="text-lg font-bold text-[#1c0d11] mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">badge</span>
+                Thông tin huấn luyện viên
+              </h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${field("Email", coach.email)}
+                ${field("Số điện thoại", coach.phone)}
+                ${field("Kinh nghiệm", coach.years_of_experience != null ? `${coach.years_of_experience} năm` : "")}
+                ${field("Chứng chỉ", coach.certification)}
+                ${field("Giới tính", gender)}
+                ${field("Ngày sinh", coach.date_of_birth && date(coach.date_of_birth))}
+                ${field("Địa chỉ", coach.address)}
+                ${field("Tham gia", date(coach.created_at))}
+              </div>
+            </div>
+
+            <div class="bg-white border border-pink-100 rounded-xl p-6">
+              <h4 class="text-lg font-bold text-[#1c0d11] mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">school</span>
+                Khóa học đang dạy (${courses.length})
+              </h4>
+              ${
+                courses.length
+                  ? `<div class="space-y-3">${courses
+                      .map(
+                        (c) => `
+                    <div class="flex items-center justify-between gap-4 p-4 bg-pink-50 rounded-lg">
+                      <div class="flex-1">
+                        <h5 class="font-bold text-sm text-[#1c0d11]">${e(c.course_name)}</h5>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-[#9c495e]">
+                          <span>${e(c.current_students ?? 0)}/${e(c.max_students)} học viên</span>
+                          ${c.duration_weeks ? `<span>${e(c.duration_weeks)} tuần</span>` : ""}
+                          ${c.start_date ? `<span>${date(c.start_date)} - ${date(c.end_date)}</span>` : ""}
+                          ${c.schedule_description ? `<span>${e(c.schedule_description)}</span>` : ""}
+                        </div>
+                      </div>
+                      <p class="font-bold text-primary whitespace-nowrap">${Number(c.price || 0).toLocaleString("vi-VN")}đ</p>
+                    </div>`,
+                      )
+                      .join("")}</div>`
+                  : '<p class="text-center text-[#9c495e] py-4">Chưa dạy khóa học nào</p>'
+              }
+            </div>
+          </div>`;
+        const modal = document.getElementById("user-detail-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      };
+
       if (window.supabaseClient) {
         watchTables(window.supabaseClient, ["courses", "schedules", "class_enrollments"], () => {
           loadDashboardData();

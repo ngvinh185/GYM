@@ -4,8 +4,8 @@ import psycopg2
 import pytest
 
 from student_assitant.config import DatabaseSettings
-from student_assitant.database.database import Database, SQLNotAllowedError
-from student_assitant.tools.sql_tools import EMPTY, NO_ACCESS, get_sql_tool
+from student_assitant.database.database import Database, NothingChangedError, SQLNotAllowedError
+from student_assitant.tools.sql_tools import EMPTY, NO_ACCESS, UNCHANGED, get_sql_tool
 
 USER_ID = "11111111-1111-1111-1111-111111111111"
 
@@ -96,8 +96,13 @@ def test_schema_lookups_also_run_as_the_user():
         (True, "DROP TABLE users"),
         (False, "SELECT query_to_xml('select password_hash from users', true, true, '')"),
         (False, "UPDATE users SET full_name = 'x'"),
+        (True, "DELETE FROM class_enrollments"),
+        (True, "UPDATE courses SET coach_id = NULL"),
+        (True, "WITH d AS (DELETE FROM schedules RETURNING id) SELECT id FROM d"),
+        (True, "UPDATE courses SET price = 1 WHERE id = 1; DELETE FROM courses WHERE id = 2"),
     ],
-    ids=["admin-reset-role", "admin-set-role", "admin-set-config", "admin-ddl", "user-query-to-xml", "user-update"],
+    ids=["admin-reset-role", "admin-set-role", "admin-set-config", "admin-ddl", "user-query-to-xml", "user-update",
+         "admin-delete-no-where", "admin-update-no-where", "admin-cte-delete-no-where", "admin-two-statements"],
 )
 def test_guards_block_identity_escapes_before_touching_db(is_admin, script):
     db = make_db(is_admin)
@@ -132,3 +137,16 @@ def test_run_sql_turns_permission_error_into_plain_no_access():
 def test_run_sql_says_empty_instead_of_returning_nothing():
     assert run_sql([]) == EMPTY
     assert run_sql([("a",)]) == [("a",)]
+
+
+def test_admin_write_reports_rows_changed():
+    db = make_db(True)
+    db._pool.conn.cur.rowcount = 1
+    assert db.run("UPDATE courses SET coach_id = NULL WHERE id = 1") == [(1,)]
+
+
+def test_admin_write_that_changed_nothing_raises_and_run_sql_says_so():
+    db = make_db(True)  # FakeCursor.rowcount = 0: WHERE matched nothing or RLS filtered it
+    with pytest.raises(NothingChangedError):
+        db.run("UPDATE courses SET coach_id = NULL WHERE id = 999")
+    assert run_sql(NothingChangedError("x")) == UNCHANGED

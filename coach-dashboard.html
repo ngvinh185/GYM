@@ -1179,8 +1179,9 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
     </div>
 
     <!-- JavaScript -->
-    <script src="js/supabase-config.js"></script>
-    <script src="js/auth.js?v=20260408"></script>
+    <script src="js/session.js?v=20261207c"></script>
+    <script src="js/supabase-config.js?v=20261207b"></script>
+    <script src="js/auth.js?v=20261207c"></script>
     <script>
       // Check authentication
       const currentUser = requireAuth();
@@ -1402,7 +1403,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                             <span class="text-[#9c495e]">${course.current_students}/${course.max_students} học viên</span>
                             <span class="text-primary font-bold">${parseFloat(course.price).toLocaleString("vi-VN")}đ</span>
                         </div>
-                        <button class="w-full mt-3 px-4 py-2 bg-white text-primary rounded-lg text-sm font-bold hover:bg-primary hover:text-white transition-all">
+                        <button onclick="showCourseDetail('${course.id}')" class="w-full mt-3 px-4 py-2 bg-white text-primary rounded-lg text-sm font-bold hover:bg-primary hover:text-white transition-all">
                             Xem chi tiết
                         </button>
                     </div>
@@ -1520,10 +1521,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
       async function removeStudent(enrollmentId) {
         if (confirm("Bạn có chắc muốn xóa học viên này khỏi lớp?")) {
           try {
-            const { error } = await supabaseClient
-              .from("class_enrollments")
-              .update({ status: "cancelled" })
-              .eq("id", enrollmentId);
+            const { error } = await mustChange(
+              supabaseClient
+                .from("class_enrollments")
+                .update({ status: "cancelled" })
+                .eq("id", enrollmentId),
+            );
 
             if (error) throw error;
             alert("Đã xóa học viên thành công!");
@@ -1957,10 +1960,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           };
 
           try {
-            const { error } = await supabaseClient
-              .from("courses")
-              .update(courseData)
-              .eq("id", courseId);
+            const { error } = await mustChange(
+              supabaseClient
+                .from("courses")
+                .update(courseData)
+                .eq("id", courseId),
+            );
 
             if (error) throw error;
 
@@ -2182,10 +2187,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         if (!confirm("Bạn có chắc muốn xóa buổi học này?")) return;
 
         try {
-          const { error } = await supabaseClient
-            .from("course_lessons")
-            .delete()
-            .eq("id", lessonId);
+          const { error } = await mustChange(
+            supabaseClient
+              .from("course_lessons")
+              .delete()
+              .eq("id", lessonId),
+          );
 
           if (error) throw error;
 
@@ -2219,10 +2226,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
             let error;
             if (lessonId) {
               // Update existing lesson
-              ({ error } = await supabaseClient
-                .from("course_lessons")
-                .update(lessonData)
-                .eq("id", lessonId));
+              ({ error } = await mustChange(
+                supabaseClient
+                  .from("course_lessons")
+                  .update(lessonData)
+                  .eq("id", lessonId),
+              ));
             } else {
               // Create new lesson
               ({ error } = await supabaseClient
@@ -2309,10 +2318,12 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           };
 
           try {
-            const { error } = await supabaseClient
-              .from("users")
-              .update(profileData)
-              .eq("id", currentUser.id);
+            const { error } = await mustChange(
+              supabaseClient
+                .from("users")
+                .update(profileData)
+                .eq("id", currentUser.id),
+            );
 
             if (error) throw error;
 
