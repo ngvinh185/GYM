@@ -21,6 +21,10 @@ class TableNotFoundError(Exception):
     pass
 
 
+class NothingChangedError(Exception):
+    """Câu ghi chạy xong nhưng 0 dòng đổi: WHERE không khớp, hoặc RLS lọc mất mà không báo lỗi."""
+
+
 @dataclass(frozen=True)
 class ForeignKey:
     column: str
@@ -130,19 +134,19 @@ class Database:
             raise SQLNotAllowedError(f"SQL không hợp lệ: {e}") from e
 
         statements = [s for s in statements if s is not None]
-        if self.is_admin:
-            if not statements:
-                raise SQLNotAllowedError("SQL rỗng.")
-            for stmt in statements:
-                if not isinstance(stmt, _ADMIN_STATEMENTS):
-                    raise SQLNotAllowedError("Chỉ cho phép SELECT, INSERT, UPDATE, DELETE.")
-                _reject_forbidden_funcs(stmt)
-            return script
-
+        # 1 câu: số dòng báo về (và bản xem trước admin đã duyệt) khớp đúng câu đã chạy
         if len(statements) != 1:
             raise SQLNotAllowedError("Chỉ cho phép đúng 1 câu lệnh.")
 
         stmt = statements[0]
+        if self.is_admin:
+            if not isinstance(stmt, _ADMIN_STATEMENTS):
+                raise SQLNotAllowedError("Chỉ cho phép SELECT, INSERT, UPDATE, DELETE.")
+            # find_all gồm cả stmt và UPDATE / DELETE nằm trong CTE
+            if any(not w.args.get("where") for w in stmt.find_all(exp.Update, exp.Delete)):
+                raise SQLNotAllowedError("Không cho phép UPDATE / DELETE không có WHERE.")
+            _reject_forbidden_funcs(stmt)
+            return script
 
         if not isinstance(stmt, (exp.Select, exp.Union)):
             raise SQLNotAllowedError("Chỉ cho phép câu lệnh SELECT.")
@@ -255,13 +259,17 @@ class Database:
     def run(self, script: str) -> list[tuple[Any, ...]]:
         """Chạy script SQL.
         - Câu trả về dữ liệu (SELECT, hoặc ... RETURNING): trả danh sách các dòng.
-        - Câu ghi không trả dữ liệu (INSERT/UPDATE/DELETE): trả [(số_dòng_bị_ảnh_hưởng,)]."""
+        - Câu ghi không trả dữ liệu (INSERT/UPDATE/DELETE): trả [(số_dòng_bị_ảnh_hưởng,)],
+          0 dòng thì NothingChangedError để không ai báo "đã cập nhật" cho thay đổi không xảy ra."""
         script = self.sql_script(script)
         with self.get_cur() as cur:
             cur.execute(script)
-            if cur.description is None:
-                return [(cur.rowcount,)]
-            return cur.fetchall()
+            if cur.description is not None:
+                return cur.fetchall()
+            changed = cur.rowcount
+        if not changed:
+            raise NothingChangedError("Không có dòng nào bị thay đổi.")
+        return [(changed,)]
 
 
 def _reject_forbidden_funcs(stmt: exp.Expression) -> None:

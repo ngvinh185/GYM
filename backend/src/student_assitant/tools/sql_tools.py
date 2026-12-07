@@ -3,7 +3,7 @@ from langchain.tools import tool
 from langchain_core.tools import BaseTool
 import psycopg2
 from student_assitant.database.database import (
-    Database, SQLNotAllowedError, TableInfo, TableNotFoundError,
+    Database, NothingChangedError, SQLNotAllowedError, TableInfo, TableNotFoundError,
 )
 from typing import Any
 
@@ -15,6 +15,10 @@ NO_ACCESS = (
 EMPTY = (
     "Không có dòng nào: không có dữ liệu, hoặc tài khoản hiện tại không được xem dữ liệu này. "
     "Không bịa dữ liệu."
+)
+UNCHANGED = (
+    "Không có dòng nào bị thay đổi: không dòng nào khớp điều kiện, hoặc tài khoản hiện tại "
+    "không được sửa dữ liệu này. Báo là thao tác CHƯA được thực hiện; không nói là đã cập nhật."
 )
 
 
@@ -56,6 +60,8 @@ def get_sql_tool(db: Database) -> list[BaseTool]:
       """Chạy một câu SQL và trả về các dòng kết quả."""
       try:
           rows = db.run(script)
+      except NothingChangedError:
+          return UNCHANGED
       except SQLNotAllowedError as e:
           return str(e)  # giữ nguyên "Chỉ cho phép..." để agent nhận ra bị chặn quyền
       except psycopg2.Error as e:
