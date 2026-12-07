@@ -438,8 +438,9 @@ html body header nav a.nav-link:hover,html body header nav a.nav-link:focus,html
       async function loadCoaches() {
         try {
           const supabase = window.supabaseClient;
+          // chỉ cột công khai: anon không có quyền đọc email/phone (xem sql/migrations/001)
           const USER_SAFE_SELECT =
-            "id, email, full_name, phone, avatar_url, role, is_active, bio, specialization, years_of_experience, certification, created_at";
+            "id, full_name, avatar_url, role, is_active, bio, specialization, years_of_experience, certification, created_at";
           if (!supabase) {
             console.error("Supabase client not initialized");
             return;

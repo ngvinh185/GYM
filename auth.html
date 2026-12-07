@@ -18,31 +18,6 @@
     />
     <!-- Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- Bcrypt.js for password hashing - Try multiple CDNs -->
-    <script>
-      // Load bcrypt from CDN
-      (function () {
-        const script = document.createElement("script");
-        script.src =
-          "https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js";
-        script.onload = function () {
-          if (typeof dcodeIO !== "undefined" && dcodeIO.bcrypt) {
-            window.bcrypt = dcodeIO.bcrypt;
-            console.log("✅ Bcrypt loaded successfully");
-          } else if (typeof bcrypt !== "undefined") {
-            window.bcrypt = bcrypt;
-            console.log("✅ Bcrypt loaded successfully");
-          } else {
-            console.error("❌ Bcrypt loaded but global object was not found");
-          }
-        };
-        script.onerror = function () {
-          console.error("❌ Bcrypt CDN failed. Authentication is disabled.");
-          window.bcrypt = null;
-        };
-        document.head.appendChild(script);
-      })();
-    </script>
     <script id="tailwind-config">
       tailwind.config = {
         theme: {

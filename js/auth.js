@@ -4,21 +4,11 @@
 
 const SESSION_DURATION_MS = 12 * 60 * 60 * 1000;
 const DASHBOARD_VERSION = "20260408e";
-
-function generateSessionToken() {
-  const bytes = new Uint8Array(24);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-async function sha256Hex(input) {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(input);
-  const hash = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(hash))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
+const API_URL =
+  window.GYMHEART_API_BASE ||
+  (["localhost", "127.0.0.1", ""].includes(location.hostname)
+    ? "http://localhost:8001"
+    : "https://gymheart-api.onrender.com");
 
 // Get supabase client
 const supabaseClient = window.supabaseClient;
@@ -80,6 +70,66 @@ function showAlert(message, type = "error") {
 }
 
 // =====================================================
+// SESSION: mật khẩu chỉ đi tới backend, backend trả JWT dùng chung cho API và Supabase
+// =====================================================
+async function postAuth(path, body) {
+  let res;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch (err) {
+    console.error("Backend auth error:", err);
+    throw new Error(
+      "Không kết nối được máy chủ đăng nhập. Vui lòng thử lại sau.",
+    );
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // 422 của FastAPI trả detail dạng mảng, không đưa thẳng cho người dùng
+    throw new Error(
+      typeof data.detail === "string"
+        ? data.detail
+        : "Thông tin không hợp lệ, vui lòng kiểm tra lại.",
+    );
+  }
+  return data;
+}
+
+function startSession(authData) {
+  const user = authData.user;
+  localStorage.setItem("gymheart_user", JSON.stringify(user));
+  localStorage.setItem(
+    "gymheart_token",
+    JSON.stringify({
+      token: authData.token, // JWT, bắt đầu bằng eyJ
+      issuedAt: authData.issued_at,
+      expiresAt: authData.expires_at,
+      userId: user.id,
+    }),
+  );
+  return user;
+}
+
+function goToDashboard(role) {
+  switch (role) {
+    case "admin":
+      window.location.href = `admin-dashboard.html?v=${DASHBOARD_VERSION}`;
+      break;
+    case "coach":
+      window.location.href = "coach-dashboard.html";
+      break;
+    case "user":
+      window.location.href = "user-dashboard.html";
+      break;
+    default:
+      window.location.href = "index.html";
+  }
+}
+
+// =====================================================
 // LOGIN HANDLER
 // =====================================================
 document.getElementById("login-form")?.addEventListener("submit", async (e) => {
@@ -92,166 +142,16 @@ document.getElementById("login-form")?.addEventListener("submit", async (e) => {
   const password = document.getElementById("login-password").value;
   const btnText = document.getElementById("login-btn-text");
 
-  // Check if supabaseClient exists
-  if (!supabaseClient) {
-    showAlert(
-      "Lỗi: Không thể kết nối đến server. Vui lòng kiểm tra kết nối internet.",
-      "error",
-    );
-    return;
-  }
-
-  // Show loading
   btnText.textContent = "Đang đăng nhập...";
 
-  if (typeof bcrypt === "undefined" || !bcrypt || !bcrypt.compare) {
-    showAlert(
-      "Lỗi hệ thống: Không tải được bộ xác thực mật khẩu. Vui lòng tải lại trang.",
-      "error",
-    );
-    btnText.textContent = "Đăng nhập";
-    return;
-  }
-
   try {
-    // Query user from database
-    const { data: users, error } = await supabaseClient
-      .from("users")
-      .select(
-        "id, email, password_hash, full_name, phone, avatar_url, date_of_birth, gender, address, role, is_active, bio, specialization, years_of_experience, certification, requested_role, created_at, updated_at",
-      )
-      .eq("email", email)
-      .limit(1);
-
-    if (error) {
-      console.error("Database error:", error);
-      showAlert("Lỗi kết nối database: " + error.message, "error");
-      btnText.textContent = "Đăng nhập";
-      return;
-    }
-
-    if (!users || users.length === 0) {
-      showAlert("Email hoặc mật khẩu không đúng!", "error");
-      btnText.textContent = "Đăng nhập";
-      return;
-    }
-
-    const user = users[0];
-
-    if (!user.is_active) {
-      showAlert(
-        "Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.",
-        "error",
-      );
-      btnText.textContent = "Đăng nhập";
-      return;
-    }
-
-    // Check password and auto-upgrade legacy plaintext hashes
-    let passwordMatch = false;
-
-    try {
-      const hashValue = user.password_hash || "";
-      const isBcryptHash = /^\$2[abxy]\$[0-9]{2}\$.{53}$/.test(hashValue);
-      const isSha256Hash = /^[a-f0-9]{64}$/i.test(hashValue);
-
-      if (isBcryptHash) {
-        passwordMatch = await bcrypt.compare(password, user.password_hash);
-      } else {
-        // Legacy fallback: support plaintext and old SHA-256 hashes.
-        if (isSha256Hash) {
-          const passwordSha256 = await sha256Hex(password);
-          passwordMatch = hashValue.toLowerCase() === passwordSha256;
-        } else {
-          passwordMatch =
-            hashValue === password || hashValue.trim() === password;
-        }
-
-        if (passwordMatch) {
-          const upgradedHash = await bcrypt.hash(password, 10);
-          const { error: upgradeError } = await supabaseClient
-            .from("users")
-            .update({ password_hash: upgradedHash })
-            .eq("id", user.id);
-
-          if (upgradeError) {
-            console.warn("Legacy password upgrade failed:", upgradeError);
-          }
-        }
-      }
-    } catch (error) {
-      console.error("Password comparison error:", error);
-      showAlert(
-        "Lỗi hệ thống: Không thể xác thực mật khẩu an toàn. Vui lòng thử lại sau.",
-        "error",
-      );
-      btnText.textContent = "Đăng nhập";
-      return;
-    }
-
-    if (!passwordMatch) {
-      showAlert("Email hoặc mật khẩu không đúng!", "error");
-      btnText.textContent = "Đăng nhập";
-      return;
-    }
-
-    // Lấy JWT thật từ backend
-    const API_URL = window.GYMHEART_API_BASE || (["localhost", "127.0.0.1", ""].includes(location.hostname) ? "http://localhost:8001" : "https://gymheart-api.onrender.com");
-    let authData;
-    try {
-      const res = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      authData = await res.json();
-      if (!res.ok) {
-        showAlert(authData.detail || "Đăng nhập thất bại!", "error");
-        btnText.textContent = "Đăng nhập";
-        return;
-      }
-    } catch (err) {
-      console.error("Backend login error:", err);
-      showAlert(
-        "Không kết nối được backend (cổng 8001). Hãy kiểm tra server đang chạy.",
-        "error",
-      );
-      btnText.textContent = "Đăng nhập";
-      return;
-    }
-
-    const safeUser = authData.user;
-    const session = {
-      token: authData.token, // JWT, bắt đầu bằng eyJ
-      issuedAt: authData.issued_at,
-      expiresAt: authData.expires_at,
-      userId: safeUser.id,
-    };
-
-    localStorage.setItem("gymheart_user", JSON.stringify(safeUser));
-    localStorage.setItem("gymheart_token", JSON.stringify(session));
-
+    const user = startSession(
+      await postAuth("/auth/login", { email, password }),
+    );
     showAlert("Đăng nhập thành công! Đang chuyển hướng...", "success");
-
-    // Redirect based on role
-    setTimeout(() => {
-      switch (safeUser.role) {
-        case "admin":
-          window.location.href = `admin-dashboard.html?v=${DASHBOARD_VERSION}`;
-          break;
-        case "coach":
-          window.location.href = "coach-dashboard.html";
-          break;
-        case "user":
-          window.location.href = "user-dashboard.html";
-          break;
-        default:
-          window.location.href = "index.html";
-      }
-    }, 1500);
+    setTimeout(() => goToDashboard(user.role), 1500);
   } catch (error) {
-    console.error("Login error:", error);
-    showAlert("Đã xảy ra lỗi! Vui lòng thử lại.", "error");
+    showAlert(error.message, "error");
     btnText.textContent = "Đăng nhập";
   }
 });
@@ -273,111 +173,36 @@ document
     ).value;
     const btnText = document.getElementById("signup-btn-text");
 
-    // Check if supabaseClient exists
-    if (!supabaseClient) {
-      showAlert(
-        "Lỗi: Không thể kết nối đến server. Vui lòng kiểm tra kết nối internet.",
-        "error",
-      );
-      return;
-    }
-
-    // Validate
     if (password.length < 6) {
       showAlert("Mật khẩu phải có ít nhất 6 ký tự!", "error");
       return;
     }
 
-    // Show loading
     btnText.textContent = "Đang đăng ký...";
 
-    if (typeof bcrypt === "undefined" || !bcrypt || !bcrypt.hash) {
-      showAlert(
-        "Lỗi hệ thống: Không tải được bộ mã hóa mật khẩu. Vui lòng tải lại trang.",
-        "error",
-      );
-      btnText.textContent = "Đăng ký";
-      return;
-    }
-
     try {
-      // Check if email exists
-      const { data: existingUser } = await supabaseClient
-        .from("users")
-        .select("id")
-        .eq("email", email)
-        .single();
-
-      if (existingUser) {
-        showAlert("Email đã được sử dụng!", "error");
-        btnText.textContent = "Đăng ký";
-        return;
-      }
-
-      // Hash password with bcrypt
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      // Insert new user with hashed password
-      const userData = {
-        email: email,
-        password_hash: hashedPassword, // Lưu bcrypt hash
-        full_name: fullname,
-        phone: phone,
-        role: "user",
-        is_active: true,
-        avatar_url: `https://ui-avatars.com/api/?name=${encodeURIComponent(fullname)}&background=1b232b&color=c6f052&size=200`,
-      };
-
-      // Chỉ thêm requested_role nếu chọn coach
-      if (roleSelection === "coach") {
-        userData.requested_role = "coach";
-      }
-
-      const { data: newUser, error } = await supabaseClient
-        .from("users")
-        .insert([userData])
-        .select("id, email, full_name, role")
-        .single();
-
-      if (error) {
-        console.error("Signup error:", error);
-        if (error.message && error.message.includes("requested_role")) {
-          showAlert(
-            "Lỗi: Vui lòng chạy SQL script add_coach_requests.sql trước! Xem file COACH_REQUEST_GUIDE.md",
-            "error",
-          );
-        } else {
-          showAlert("Đăng ký thất bại! " + error.message, "error");
-        }
-        btnText.textContent = "Đăng ký";
-        return;
-      }
-
-      // Success message based on role selection
-      if (roleSelection === "coach") {
-        showAlert(
-          "Đăng ký thành công! Yêu cầu làm PT đã được gửi tới Admin. Vui lòng đợi phê duyệt.",
-          "success",
-        );
-      } else {
-        showAlert("Đăng ký thành công! Vui lòng đăng nhập.", "success");
-      }
-
-      // Reset form
-      document.getElementById("signup-form").reset();
-
-      // Switch to login tab after 2 seconds
-      setTimeout(() => {
-        switchTab("login");
-        // Pre-fill email
-        document.getElementById("login-email").value = email;
-      }, 2000);
+      const user = startSession(
+        await postAuth("/auth/signup", {
+          email,
+          password,
+          full_name: fullname,
+          phone: phone || null,
+          role: roleSelection,
+        }),
+      );
+      showAlert(
+        roleSelection === "coach"
+          ? "Đăng ký thành công! Yêu cầu làm PT đã được gửi tới Admin. Vui lòng đợi phê duyệt."
+          : "Đăng ký thành công! Đang chuyển hướng...",
+        "success",
+      );
+      setTimeout(() => goToDashboard(user.role), 2000);
     } catch (error) {
-      console.error("Signup error:", error);
-      showAlert("Đã xảy ra lỗi! Vui lòng thử lại.", "error");
+      showAlert(error.message, "error");
       btnText.textContent = "Đăng ký";
     }
   });
+
 
 // =====================================================
 // CHECK AUTHENTICATION
@@ -392,20 +217,11 @@ function checkAuth() {
 
   try {
     const parsedToken = JSON.parse(tokenRaw);
-    const now = Date.now();
 
-    if (
-      !parsedToken?.token ||
-      !parsedToken?.expiresAt ||
-      !/^eyJ/.test(parsedToken.token) // chỉ chấp nhận JWT; token hex cũ sẽ bị xóa
-    ) {
-      throw new Error("Invalid token format");
-    }
-
-    if (now >= parsedToken.expiresAt) {
-      localStorage.removeItem("gymheart_token");
-      localStorage.removeItem("gymheart_user");
-      return null;
+    // Token hỏng, hết hạn, hoặc kiểu cũ (ký bằng JWT_SECRET, không có aud): đăng nhập lại.
+    // storedAccessToken nằm trong supabase-config.js (luôn được nạp trước file này).
+    if (!storedAccessToken()) {
+      throw new Error("Invalid, expired or legacy token");
     }
 
     const parsedUser = JSON.parse(user);

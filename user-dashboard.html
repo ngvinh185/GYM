@@ -2165,77 +2165,6 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         }
       }
 
-      // Sync course student count based on actual active enrollments
-      async function syncCourseStudentCount(courseId) {
-        try {
-          // Count active enrollments for this course (only students, exclude coach/admin)
-          const { data: enrollments, error: countError } = await supabaseClient
-            .from("class_enrollments")
-            .select(
-              "user_id, users!class_enrollments_user_id_fkey(id, role, email)",
-            )
-            .eq("course_id", courseId)
-            .eq("status", "active");
-
-          if (countError) {
-            console.error("Error counting enrollments:", countError);
-            return;
-          }
-
-          // Filter only users with role = 'user' (exclude coach/admin)
-          const studentEnrollments =
-            enrollments?.filter((e) => e.users && e.users.role === "user") ||
-            [];
-
-          const actualCount = studentEnrollments.length;
-
-          console.log(
-            `Course ${courseId}: Found ${enrollments?.length || 0} total enrollments, ${actualCount} are students:`,
-            studentEnrollments.map((e) => ({
-              email: e.users?.email,
-              role: e.users?.role,
-            })),
-          );
-
-          // Update course student count
-          const { error: updateError } = await supabaseClient
-            .from("courses")
-            .update({ current_students: actualCount })
-            .eq("id", courseId);
-
-          if (updateError) {
-            console.error("Error updating course count:", updateError);
-          } else {
-            console.log(
-              `✅ Synced course ${courseId}: ${actualCount} students (role=user only)`,
-            );
-          }
-        } catch (error) {
-          console.error("Error syncing course count:", error);
-        }
-      }
-
-      // Sync all courses student counts
-      async function syncAllCoursesCounts() {
-        try {
-          const { data: courses } = await supabaseClient
-            .from("courses")
-            .select("id");
-
-          if (!courses) return;
-
-          for (const course of courses) {
-            await syncCourseStudentCount(course.id);
-          }
-
-          alert("✅ Đã cập nhật số học viên cho tất cả khóa học!");
-          loadDashboardData(); // Reload to show updated counts
-        } catch (error) {
-          console.error("Error syncing all courses:", error);
-          alert("❌ Lỗi khi cập nhật số học viên!");
-        }
-      }
-
       let selectedPaymentMethod = null;
 
       function selectPaymentMethod(method) {
@@ -2350,8 +2279,6 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                   });
                 }
 
-                // Update course student count
-                await syncCourseStudentCount(courseId);
                 successCount++;
               } catch (error) {
                 console.error(`Error enrolling in course ${courseId}:`, error);
@@ -2422,8 +2349,6 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
               throw enrollError;
             }
 
-            // Update course student count
-            await syncCourseStudentCount(pendingCourse.id);
 
             // Remove from cart if it was in cart
             if (shoppingCart.includes(pendingCourse.id)) {
@@ -2510,8 +2435,6 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
 
           if (enrollError) throw enrollError;
 
-          // Update course student count based on actual active enrollments
-          await syncCourseStudentCount(courseId);
 
           alert("Đăng ký khóa học thành công!");
 
@@ -2556,8 +2479,6 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
 
           if (updateError) throw updateError;
 
-          // Update course student count based on actual active enrollments
-          await syncCourseStudentCount(enrollment.course_id);
 
           alert("✅ Đã hủy đăng ký khóa học thành công!");
 
@@ -3186,11 +3107,11 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
             avatar_url: avatarValue ? avatarValue : null,
           };
 
-          const { data, error } = await supabaseClient
+          // không .select(): trả về "*" sẽ đụng password_hash, cột không ai được đọc
+          const { error } = await supabaseClient
             .from("users")
             .update(updateData)
-            .eq("id", currentUser.id)
-            .select();
+            .eq("id", currentUser.id);
 
           if (error) throw error;
 
@@ -3823,6 +3744,17 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         </div>
       </div>
     </div>
+    <script type="module">
+      // Realtime: khóa học, lịch, đăng ký đổi thì tải lại số liệu và mục đang mở (trừ lúc đang thanh toán)
+      import { watchTables } from "./js/realtime.mjs";
+      if (window.supabaseClient) {
+        watchTables(window.supabaseClient, ["courses", "schedules", "class_enrollments"], () => {
+          loadDashboardData();
+          const open = document.querySelector(".section-content:not(.hidden)")?.id.slice("section-".length);
+          if (open && open !== "payment") showSection(open);
+        });
+      }
+    </script>
     <script src="js/nutrition.js"></script>
     <script src="js/chat-widget.js"></script>
   </body>

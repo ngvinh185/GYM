@@ -24,6 +24,21 @@ const SUPABASE_URL =
 const SUPABASE_ANON_KEY =
   runtimeConfig.anonKey || customLocalAnonKey || DEFAULT_SUPABASE_ANON_KEY;
 
+// JWT đăng nhập (backend ký bằng JWT secret của Supabase): gửi kèm để RLS biết auth.uid() = users.id.
+// Token kiểu cũ (không có aud), hết hạn hoặc hỏng thì trả null: supabase-js dùng anon key.
+function storedAccessToken() {
+  try {
+    const { token } = JSON.parse(localStorage.getItem("gymheart_token"));
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const claims = JSON.parse(atob(payload));
+    return claims.aud === "authenticated" && claims.exp * 1000 > Date.now()
+      ? token
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 const hasValidConfig =
   SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20;
 
@@ -52,27 +67,13 @@ if (typeof window.supabase === "undefined") {
     const supabase = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_ANON_KEY,
+      { accessToken: async () => storedAccessToken() },
     );
 
     // Export để sử dụng ở các file khác
     window.supabaseClient = supabase;
 
     console.log("✅ Supabase client initialized successfully");
-
-    // Test connection
-    supabase
-      .from("users")
-      .select("count", { count: "exact", head: true })
-      .then(({ error }) => {
-        if (error) {
-          console.error("⚠️ Supabase connection test failed:", error.message);
-          console.log(
-            "Vui lòng kiểm tra:\n1. Supabase URL có đúng không\n2. API Key có đúng không\n3. RLS policies đã được set up chưa",
-          );
-        } else {
-          console.log("✅ Supabase connection test successful");
-        }
-      });
   } catch (error) {
     console.error("❌ Error initializing Supabase:", error);
     alert("Lỗi khởi tạo Supabase: " + error.message);

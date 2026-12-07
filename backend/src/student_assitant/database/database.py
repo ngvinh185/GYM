@@ -1,3 +1,4 @@
+import json
 import threading
 from collections.abc import Generator
 from contextlib import contextmanager
@@ -47,7 +48,13 @@ _FORBIDDEN_FUNCS = {
     "pg_sleep", "pg_terminate_backend", "pg_cancel_backend",
     "lo_import", "lo_export", "set_config", "dblink", "pg_read_file",
     "pg_read_binary_file", "pg_ls_dir",
+    # chạy câu SQL nằm trong chuỗi, nên lách được mọi kiểm tra ở đây
+    "query_to_xml", "query_to_xmlschema", "query_to_xml_and_xmlschema",
+    "cursor_to_xml", "cursor_to_xmlschema",
 }
+
+# Admin được ghi, nhưng không được SET / RESET ROLE hay lệnh khác để thoát danh tính của mình
+_ADMIN_STATEMENTS = (exp.Select, exp.Union, exp.Insert, exp.Update, exp.Delete)
 
 # Cột không bao giờ được trả về (mật khẩu, token...)
 _SENSITIVE_COLUMNS = {"password_hash"}
@@ -56,8 +63,19 @@ _SENSITIVE_COLUMNS = {"password_hash"}
 _USER_STATEMENT_TIMEOUT = "10s"
 
 
+def act_as_user(cur, user_id: str) -> None:
+    """Phần còn lại của transaction chạy dưới danh tính user như một request PostgREST:
+    RLS, quyền cột và trigger chặn quyền của Supabase là nơi quyết định, không phải prompt."""
+    cur.execute("SET LOCAL ROLE authenticated")
+    cur.execute(
+        "SELECT set_config('request.jwt.claims', %s, true)",
+        (json.dumps({"sub": user_id, "role": "authenticated"}),),
+    )
+
+
 class Database:
-    def __init__(self, db_setting: DatabaseSettings, is_admin: bool = True):
+    def __init__(self, db_setting: DatabaseSettings, user_id: str, is_admin: bool = False):
+        self.user_id = user_id  # sub đã xác thực từ app.py, không bao giờ lấy từ model hay tin nhắn
         self.is_admin = is_admin
         self.s = db_setting
         self._pool: pool.ThreadedConnectionPool | None = None
@@ -90,6 +108,7 @@ class Database:
         try:
             conn.set_session(autocommit=False)
             with conn.cursor() as cur:
+                act_as_user(cur, self.user_id)  # mọi câu lệnh của agent đi qua đây
                 if not self.is_admin:
                     cur.execute(f"SET LOCAL statement_timeout = '{_USER_STATEMENT_TIMEOUT}'")
                 yield cur
@@ -105,15 +124,21 @@ class Database:
 
     # ---------- Kiểm tra SQL ----------
     def sql_script(self, script: str) -> str:
-        if self.is_admin:
-            return script
-
         try:
             statements = sqlglot.parse(script, read="postgres")
         except sqlglot.errors.ParseError as e:
             raise SQLNotAllowedError(f"SQL không hợp lệ: {e}") from e
 
         statements = [s for s in statements if s is not None]
+        if self.is_admin:
+            if not statements:
+                raise SQLNotAllowedError("SQL rỗng.")
+            for stmt in statements:
+                if not isinstance(stmt, _ADMIN_STATEMENTS):
+                    raise SQLNotAllowedError("Chỉ cho phép SELECT, INSERT, UPDATE, DELETE.")
+                _reject_forbidden_funcs(stmt)
+            return script
+
         if len(statements) != 1:
             raise SQLNotAllowedError("Chỉ cho phép đúng 1 câu lệnh.")
 
@@ -122,14 +147,10 @@ class Database:
         if not isinstance(stmt, (exp.Select, exp.Union)):
             raise SQLNotAllowedError("Chỉ cho phép câu lệnh SELECT.")
 
+        _reject_forbidden_funcs(stmt)
         for node in stmt.walk():
             if isinstance(node, _FORBIDDEN):
                 raise SQLNotAllowedError(f"Không cho phép: {type(node).__name__}")
-
-            if isinstance(node, (exp.Anonymous, exp.Func)):
-                name = (node.name if isinstance(node, exp.Anonymous) else node.sql_name()) or ""
-                if name.lower() in _FORBIDDEN_FUNCS:
-                    raise SQLNotAllowedError(f"Không cho phép hàm: {name}")
 
             if isinstance(node, exp.Column) and node.name.lower() in _SENSITIVE_COLUMNS:
                 raise SQLNotAllowedError(f"Không cho phép cột: {node.name}")
@@ -241,3 +262,11 @@ class Database:
             if cur.description is None:
                 return [(cur.rowcount,)]
             return cur.fetchall()
+
+
+def _reject_forbidden_funcs(stmt: exp.Expression) -> None:
+    for node in stmt.walk():
+        if isinstance(node, (exp.Anonymous, exp.Func)):
+            name = (node.name if isinstance(node, exp.Anonymous) else node.sql_name()) or ""
+            if name.lower() in _FORBIDDEN_FUNCS:
+                raise SQLNotAllowedError(f"Không cho phép hàm: {name}")

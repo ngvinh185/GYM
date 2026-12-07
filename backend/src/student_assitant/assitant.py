@@ -20,7 +20,7 @@ class Graph:
 
   def create_agent(self):
     settings = Settings.from_env()
-    db = Database(settings.db, is_admin=self.is_admin)
+    db = Database(settings.db, user_id=self.user_id, is_admin=self.is_admin)
     return create_deepagent(
         model=build_chat_model(),
         system_prompt=MAIN_SYSTEM_PROMPT,

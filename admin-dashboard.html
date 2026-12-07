@@ -3477,6 +3477,17 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
       updateDashboardRangeButtons();
       loadDashboardData();
     </script>
+    <script type="module">
+      // Realtime: dữ liệu đổi ở nơi khác thì tải lại số liệu và mục đang mở
+      import { watchTables } from "./js/realtime.mjs";
+      if (window.supabaseClient) {
+        watchTables(window.supabaseClient, ["courses", "schedules", "class_enrollments"], () => {
+          loadDashboardData();
+          const open = document.querySelector(".section-content:not(.hidden)")?.id.slice("section-".length);
+          if (open && open !== "dashboard") showSection(open);
+        });
+      }
+    </script>
     <script src="js/chat-widget.js"></script>
   </body>
 </html>

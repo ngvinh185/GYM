@@ -2,6 +2,7 @@
 import { loadHomeData } from './home-data.mjs';
 import { buildHome } from './home-model.mjs';
 import { createCoachPortrait } from './coach-portrait.mjs';
+import { watchTables } from './realtime.mjs';
 
 const $ = (sel) => document.querySelector(sel);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -244,9 +245,15 @@ observeReveal();
 initTextFill();
 
 // ---------- Bootstrap ----------
-try {
+async function refreshHome() {
   const raw = await loadHomeData(window.supabaseClient);
   renderHome(buildHome(raw, { today: new Date().getDay() }));
+}
+
+try {
+  await refreshHome();
+  // khóa học / lịch đổi ở dashboard thì trang chủ tự cập nhật
+  watchTables(window.supabaseClient, ['courses', 'schedules'], () => refreshHome().catch(console.error));
 } catch (err) {
   console.error('Không tải được dữ liệu trang chủ:', err);
   ['#coaches', '#schedule', '#pricing'].forEach((s) => ($(s).hidden = true));

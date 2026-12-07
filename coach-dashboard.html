@@ -2345,6 +2345,22 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
       // Load initial data
       loadDashboardData();
     </script>
+    <script type="module">
+      // Realtime: học viên đăng ký / admin đổi lịch thì tải lại số liệu và mục đang mở
+      import { watchTables } from "./js/realtime.mjs";
+      if (window.supabaseClient) {
+        const reloaders = { students: loadStudents, schedule: loadWeeklySchedule };
+        watchTables(
+          window.supabaseClient,
+          ["courses", "schedules", "class_enrollments", "course_lessons", "lesson_plans"],
+          () => {
+            loadDashboardData();
+            const open = document.querySelector(".section-content:not(.hidden)")?.id.slice("section-".length);
+            reloaders[open]?.();
+          },
+        );
+      }
+    </script>
     <script src="js/chat-widget.js"></script>
   </body>
 </html>
