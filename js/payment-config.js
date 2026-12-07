@@ -3,8 +3,8 @@
 // accountName: tên chủ tài khoản, IN HOA KHÔNG DẤU như trên app ngân hàng.
 // Để trống bankId hoặc accountNo thì trang thanh toán chỉ cho chọn tiền mặt tại quầy.
 window.GYMHEART_BANK = {
-  bankId: "",
-  accountNo: "",
-  accountName: "",
-  bankName: "",
+  bankId: "VCB",
+  accountNo: "1039333019",
+  accountName: "TRAN VAN HUNG",
+  bankName: "Vietcombank",
 };
