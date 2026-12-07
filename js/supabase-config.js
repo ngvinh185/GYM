@@ -39,6 +39,14 @@ function storedAccessToken() {
   }
 }
 
+// Dashboard mất token giữa chừng (đăng xuất / mở auth.html ở tab khác, hết hạn): về trang đăng nhập
+// và giữ request treo, thay vì gửi bằng anon rồi hiện lỗi "permission denied". Trang công khai dùng anon.
+function signedOutToken() {
+  if (!/dashboard\.html$/.test(location.pathname)) return null;
+  location.href = "auth.html";
+  return new Promise(() => {});
+}
+
 const hasValidConfig =
   SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 20;
 
@@ -67,7 +75,7 @@ if (typeof window.supabase === "undefined") {
     const supabase = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_ANON_KEY,
-      { accessToken: async () => storedAccessToken() },
+      { accessToken: async () => storedAccessToken() ?? signedOutToken() },
     );
 
     // Export để sử dụng ở các file khác
