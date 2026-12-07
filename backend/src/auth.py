@@ -11,7 +11,7 @@ import os
 from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import quote
 
 import bcrypt
@@ -19,7 +19,7 @@ import jwt  # pip install pyjwt
 import psycopg2
 import psycopg2.extras
 from fastapi import APIRouter, Header, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from student_assitant.config import DB_CONFIG  # import này nạp file .env
 
@@ -102,6 +102,10 @@ class SignupRequest(BaseModel):
     full_name: str = Field(min_length=1, max_length=100)
     phone: str | None = Field(default=None, max_length=20)
     role: Literal["user", "coach"] = "user"  # vai trò xin cấp; coach chờ admin duyệt
+    # Hồ sơ xin làm HLV (bắt buộc chuyên môn + kinh nghiệm khi role = coach); hội viên bỏ qua
+    specialization: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None = None
+    years_of_experience: int | None = Field(default=None, ge=0, le=70)
+    certification: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] | None = None
 
 
 @router.post("/auth/signup", status_code=201)
@@ -110,6 +114,9 @@ def signup(req: SignupRequest):
     full_name = req.full_name.strip()
     if not full_name:
         raise HTTPException(status_code=422, detail="Họ tên không được để trống")
+    is_coach = req.role == "coach"
+    if is_coach and (not req.specialization or req.years_of_experience is None):
+        raise HTTPException(status_code=422, detail="Đăng ký làm PT cần nhập chuyên môn và số năm kinh nghiệm")
 
     password_hash = bcrypt.hashpw(req.password.encode()[:72], bcrypt.gensalt()).decode()
     avatar_url = (
@@ -118,16 +125,24 @@ def signup(req: SignupRequest):
     try:
         with closing(psycopg2.connect(**DB_CONFIG)) as conn:
             with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-                # role luôn là 'user' (mặc định của cột); xin làm coach chỉ ghi vào requested_role
+                # role luôn là 'user' (mặc định của cột); xin làm coach là một đơn chờ admin duyệt
                 cur.execute(
-                    f"""INSERT INTO users (email, password_hash, full_name, phone, avatar_url, requested_role)
-                        VALUES (%s, %s, %s, %s, %s, %s)
+                    f"""INSERT INTO users (email, password_hash, full_name, phone, avatar_url)
+                        VALUES (%s, %s, %s, %s, %s)
                         ON CONFLICT (email) DO NOTHING
                         RETURNING {USER_COLUMNS}""",
-                    (email, password_hash, full_name, (req.phone or "").strip() or None, avatar_url,
-                     "coach" if req.role == "coach" else None),
+                    (email, password_hash, full_name, (req.phone or "").strip() or None, avatar_url),
                 )
                 row = cur.fetchone()
+                application_id = None
+                if row is not None and is_coach:
+                    # Cùng transaction với tài khoản; CV do trình duyệt tải lên sau bằng phiên vừa nhận
+                    cur.execute(
+                        """INSERT INTO coach_applications (user_id, specialization, years_of_experience, certification)
+                           VALUES (%s, %s, %s, %s) RETURNING id""",
+                        (row["id"], req.specialization, req.years_of_experience, req.certification or None),
+                    )
+                    application_id = str(cur.fetchone()["id"])
             conn.commit()
     except Exception:
         logging.exception("Lỗi DB khi đăng ký")
@@ -135,7 +150,7 @@ def signup(req: SignupRequest):
 
     if row is None:
         raise HTTPException(status_code=409, detail="Email đã được sử dụng!")
-    return issue_session(row)
+    return {**issue_session(row), "coach_application_id": application_id}
 
 
 # ---------- Xác thực mỗi request ----------

@@ -111,6 +111,10 @@ html body header h2,html body header nav a,html body header button,html body hea
 html body header button span{display:inline!important;color:#FFFFFF!important;font-size:14px!important;font-weight:700!important;line-height:1.2!important;visibility:visible!important;opacity:1!important}html body header button{font-size:14px!important;text-indent:0!important;overflow:visible!important}
 
 html body header button:hover,html body header button:hover span{background:#EDEEF1!important;color:#0B0D12!important;border-color:#0B0D12!important}
+
+/* Lỗi từng ô của hồ sơ PT: viền dày + chữ đỏ đậm, không chỉ dựa vào màu (vượt rule của vantage.css) */
+html body #signup-form input[aria-invalid="true"]:not([type="radio"]){border:2px solid #B42318!important}
+html:root body:has(#login-form) main p.field-error{color:#B42318!important}
 </style>
   
   
@@ -216,7 +220,7 @@ html body header button:hover,html body header button:hover span{background:#EDE
           class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center heart-pattern"
         >
           <!-- Alert Messages -->
-          <div id="alert-message" class="hidden mb-6 p-4 rounded-lg"></div>
+          <div id="alert-message" class="hidden mb-6 p-4 rounded-lg" role="status" aria-live="polite"></div>
 
           <div class="mb-8">
             <h2 class="text-3xl font-bold text-[#1c0d11] mb-2">
@@ -425,6 +429,63 @@ html body header button:hover,html body header button:hover span{background:#EDE
                 Nếu đăng ký làm PT, yêu cầu sẽ được gửi đến Admin để xét duyệt
               </p>
             </fieldset>
+            <!-- Hồ sơ PT: chỉ hiện (và chỉ gửi) khi chọn Huấn luyện viên; js/auth.js bật/tắt -->
+            <fieldset id="signup-coach-fields" class="min-w-0 space-y-5" hidden disabled>
+              <legend class="text-[#1c0d11] text-sm font-semibold">Hồ sơ huấn luyện viên</legend>
+              <div class="flex flex-col gap-2">
+                <label for="signup-specialization" class="text-[#1c0d11] text-sm font-semibold">Chuyên môn</label>
+                <input
+                  id="signup-specialization"
+                  class="w-full px-4 h-14 rounded-lg border border-[#e8ced5] bg-[#fcf8f9] text-[#1c0d11] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-[#9c495e]/50"
+                  placeholder="Yoga, tăng cơ, giảm mỡ..."
+                  type="text"
+                  maxlength="100"
+                  autocomplete="off"
+                  aria-describedby="signup-specialization-error"
+                />
+                <p id="signup-specialization-error" class="field-error text-sm font-semibold" hidden></p>
+              </div>
+              <div class="flex flex-col gap-2">
+                <label for="signup-years" class="text-[#1c0d11] text-sm font-semibold">Số năm kinh nghiệm</label>
+                <input
+                  id="signup-years"
+                  class="w-full px-4 h-14 rounded-lg border border-[#e8ced5] bg-[#fcf8f9] text-[#1c0d11] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-[#9c495e]/50"
+                  placeholder="3"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="70"
+                  step="1"
+                  aria-describedby="signup-years-error"
+                />
+                <p id="signup-years-error" class="field-error text-sm font-semibold" hidden></p>
+              </div>
+              <div class="flex flex-col gap-2">
+                <label for="signup-certification" class="text-[#1c0d11] text-sm font-semibold"
+                  >Chứng chỉ <span class="font-normal">(không bắt buộc)</span></label
+                >
+                <input
+                  id="signup-certification"
+                  class="w-full px-4 h-14 rounded-lg border border-[#e8ced5] bg-[#fcf8f9] text-[#1c0d11] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-[#9c495e]/50"
+                  placeholder="ACE, NASM..."
+                  type="text"
+                  maxlength="200"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="flex flex-col gap-2">
+                <label for="signup-cv" class="text-[#1c0d11] text-sm font-semibold">CV (PDF)</label>
+                <input
+                  id="signup-cv"
+                  class="w-full px-4 py-3 rounded-lg border border-[#e8ced5] bg-[#fcf8f9] text-[#1c0d11] text-sm cursor-pointer file:mr-4 file:rounded-lg file:border-0 file:bg-[#0B0D12] file:px-4 file:py-2 file:font-semibold file:text-[#EDEEF1]"
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  aria-describedby="signup-cv-help signup-cv-error"
+                />
+                <p id="signup-cv-help" class="text-xs text-[#9c495e]">Chỉ nhận file PDF, tối đa 5 MB.</p>
+                <p id="signup-cv-error" class="field-error text-sm font-semibold" hidden></p>
+              </div>
+            </fieldset>
             <button
               type="submit"
               class="w-full h-14 bg-primary text-white rounded-lg font-bold text-lg shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
@@ -463,7 +524,7 @@ html body header button:hover,html body header button:hover span{background:#EDE
     <!-- JavaScript -->
     <script src="js/session.js?v=20261207c"></script>
     <script src="js/supabase-config.js?v=20261207"></script>
-    <script src="js/auth.js?v=20261207c"></script>
+    <script src="js/auth.js?v=20261207d"></script>
     <script>
       function switchTab(tab) {
         const loginTab = document.getElementById("login-tab");
