@@ -184,3 +184,114 @@ def test_the_migration_can_be_run_again_and_keeps_data(db):
     assert db.scalar("select count(*) from coach_applications") == 1
     assert db.scalar("select file_size_limit from storage.buckets where id = 'coach-cvs'") == 5242880
     test_applications_are_published_to_realtime(db)
+
+
+# ---------- Ticket 02: admin duyệt / từ chối, chuyển yêu cầu cũ ----------
+
+
+def approve(db, who, app_id):
+    return db.run(who, "select public.approve_coach_application(%s)", (app_id,))[0][0]
+
+
+def reject(db, who, app_id, reason):
+    return db.run(who, "select public.reject_coach_application(%s, %s)", (app_id, reason))[0][0]
+
+
+def test_only_admin_approves_or_rejects(db):
+    db.user("an")
+    db.user("hlv", role="coach")
+    app_id = apply(db, "an")
+    for who in ("an", "hlv", None):
+        raises_code(lambda: approve(db, who, app_id), "42501")
+        raises_code(lambda: reject(db, who, app_id, "Thiếu chứng chỉ"), "42501")
+    assert db.scalar("select status from coach_applications where id = %s", (app_id,)) == "pending"
+
+
+def test_approving_makes_the_member_a_coach_with_the_application_details(db):
+    db.user("an")
+    db.user("admin", role="admin")
+    db.cur.execute("update users set requested_role = 'coach' where id = %s", (db.ids["an"],))
+    app_id = apply(db, "an", specialization="Boxing", years=5, certification="NASM")
+    approve(db, "admin", app_id)
+    assert db.scalar(
+        "select status || '|' || reviewed_by::text || '|' || (reviewed_at is not null)::text from coach_applications where id = %s",
+        (app_id,),
+    ) == f"approved|{db.ids['admin']}|true"
+    db.cur.execute(
+        "select role::text, specialization, years_of_experience, certification, requested_role from users where id = %s",
+        (db.ids["an"],),
+    )
+    assert db.cur.fetchone() == ("coach", "Boxing", 5, "NASM", None)
+
+
+def test_rejecting_requires_a_reason_and_records_it(db):
+    db.user("an")
+    db.user("admin", role="admin")
+    db.cur.execute("update users set requested_role = 'coach' where id = %s", (db.ids["an"],))
+    app_id = apply(db, "an")
+    for blank in (None, "", "   "):
+        message = raises_code(lambda: reject(db, "admin", app_id, blank), "22023")
+        assert "lý do" in message.lower()
+    reject(db, "admin", app_id, "  Thiếu chứng chỉ  ")
+    db.cur.execute(
+        "select status, reject_reason, reviewed_by::text, reviewed_at is not null from coach_applications where id = %s", (app_id,)
+    )
+    assert db.cur.fetchone() == ("rejected", "Thiếu chứng chỉ", db.ids["admin"], True)
+    assert db.scalar("select role::text || coalesce(requested_role, '-') from users where id = %s", (db.ids["an"],)) == "user-"
+
+
+def test_an_application_that_is_no_longer_pending_cannot_be_reviewed_again(db):
+    db.user("an")
+    db.user("binh")
+    db.user("admin", role="admin")
+    approved = apply(db, "an")
+    approve(db, "admin", approved)
+    rejected = apply(db, "binh")
+    reject(db, "admin", rejected, "Thiếu chứng chỉ")
+    for app_id in (approved, rejected):
+        raises_code(lambda: approve(db, "admin", app_id), "GH101")
+        raises_code(lambda: reject(db, "admin", app_id, "Lý do khác"), "GH101")
+    raises_code(lambda: approve(db, "admin", "00000000-0000-0000-0000-000000000000"), "GH101")
+
+
+def test_member_can_apply_again_after_being_rejected(db):
+    db.user("an")
+    db.user("admin", role="admin")
+    reject(db, "admin", apply(db, "an"), "Thiếu chứng chỉ")
+    apply(db, "an", specialization="Pilates")
+    assert db.run("an", "select specialization, status from coach_applications order by status") == [
+        ("Pilates", "pending"),
+        ("Yoga", "rejected"),
+    ]
+
+
+def rerun_migration(db):
+    from conftest import ROOT
+
+    db.cur.execute((ROOT / "sql" / "migrations" / "003_coach_cv.sql").read_text(encoding="utf-8"))
+
+
+def test_legacy_coach_requests_become_one_pending_application_without_cv(db):
+    db.user("cu")  # yêu cầu cũ có thông tin chuyên môn
+    db.user("trong")  # yêu cầu cũ không có thông tin
+    db.user("dang_cho")  # đã có đơn chờ
+    db.user("hlv", role="coach")  # đã là HLV
+    db.cur.execute(
+        "update users set requested_role = 'coach', specialization = 'Gym', years_of_experience = 4, certification = 'ACE' where id = %s",
+        (db.ids["cu"],),
+    )
+    for name in ("trong", "dang_cho", "hlv"):
+        db.cur.execute("update users set requested_role = 'coach' where id = %s", (db.ids[name],))
+    apply(db, "dang_cho")
+    rerun_migration(db)
+    rerun_migration(db)
+    rows = db.scalar(
+        """select json_agg(json_build_array(u.full_name, a.specialization, a.years_of_experience, a.certification, a.cv_path, a.status)
+                           order by u.full_name)
+             from coach_applications a join users u on u.id = a.user_id"""
+    )
+    assert rows == [
+        ["cu", "Gym", 4, "ACE", None, "pending"],
+        ["dang_cho", "Yoga", 3, "ACE", None, "pending"],
+        ["trong", "Chưa cập nhật", 0, None, None, "pending"],
+    ]

@@ -94,3 +94,62 @@ begin
     alter publication supabase_realtime add table public.coach_applications;
   end if;
 end $$;
+
+-- ---------- Admin duyệt / từ chối (SECURITY DEFINER: chạy dưới owner nên users_guard_privileged không chặn) ----------
+create or replace function public.approve_coach_application(p_id uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  app public.coach_applications;
+begin
+  if public.app_role() is distinct from 'admin' then
+    raise exception 'Chỉ admin được duyệt đơn đăng ký HLV' using errcode = '42501';
+  end if;
+  select * into app from public.coach_applications where id = p_id and status = 'pending' for update;
+  if not found then
+    raise exception 'Đơn đăng ký HLV không còn ở trạng thái chờ duyệt' using errcode = 'GH101';
+  end if;
+  update public.coach_applications
+     set status = 'approved', reviewed_by = public.app_uid(), reviewed_at = now()
+   where id = p_id;
+  update public.users
+     set role = 'coach', specialization = app.specialization, years_of_experience = app.years_of_experience,
+         certification = app.certification, requested_role = null
+   where id = app.user_id;
+  return jsonb_build_object('id', p_id, 'status', 'approved');
+end $$;
+revoke execute on function public.approve_coach_application(uuid) from public, anon;
+grant execute on function public.approve_coach_application(uuid) to authenticated;
+
+create or replace function public.reject_coach_application(p_id uuid, p_reason text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  app public.coach_applications;
+begin
+  if public.app_role() is distinct from 'admin' then
+    raise exception 'Chỉ admin được từ chối đơn đăng ký HLV' using errcode = '42501';
+  end if;
+  if coalesce(btrim(p_reason), '') = '' then
+    raise exception 'Hãy nhập lý do từ chối' using errcode = '22023';
+  end if;
+  select * into app from public.coach_applications where id = p_id and status = 'pending' for update;
+  if not found then
+    raise exception 'Đơn đăng ký HLV không còn ở trạng thái chờ duyệt' using errcode = 'GH101';
+  end if;
+  update public.coach_applications
+     set status = 'rejected', reject_reason = btrim(p_reason), reviewed_by = public.app_uid(), reviewed_at = now()
+   where id = p_id;
+  update public.users set requested_role = null where id = app.user_id;
+  return jsonb_build_object('id', p_id, 'status', 'rejected');
+end $$;
+revoke execute on function public.reject_coach_application(uuid, text) from public, anon;
+grant execute on function public.reject_coach_application(uuid, text) to authenticated;
+
+-- ---------- Yêu cầu HLV cũ (users.requested_role) thành đơn chờ chưa có CV ----------
+insert into public.coach_applications (user_id, specialization, years_of_experience, certification)
+select u.id,
+       coalesce(nullif(btrim(u.specialization), ''), 'Chưa cập nhật'),
+       greatest(coalesce(u.years_of_experience, 0), 0),
+       nullif(btrim(u.certification), '')
+  from public.users u
+ where u.requested_role = 'coach' and u.role::text <> 'coach'
+   and not exists (select 1 from public.coach_applications a where a.user_id = u.id and a.status = 'pending');
