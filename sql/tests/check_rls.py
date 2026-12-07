@@ -271,6 +271,81 @@ def admin_reset_check(cur, ids):
         results.append(("admin", "rpc reset password -> bcrypt", "hash khớp", "hash khớp" if ok else got, ok))
 
 
+class SavepointConn:
+    """Connection cho Database của chat agent: commit/rollback của nó chỉ là rollback về savepoint,
+    nên agent chạy thật (kiểm tra SQL + đổi danh tính + thực thi) mà không ghi gì xuống DB."""
+    closed = False
+
+    def __init__(self, conn):
+        self._conn = conn
+
+    def set_session(self, **_):
+        pass
+
+    def cursor(self):
+        cur = self._conn.cursor()
+        cur.execute("savepoint agent")
+        return cur
+
+    def commit(self):
+        self._conn.cursor().execute("rollback to savepoint agent")
+
+    rollback = commit
+
+
+class OnePool:
+    def __init__(self, conn):
+        self.conn = SavepointConn(conn)
+
+    def getconn(self):
+        return self.conn
+
+    def putconn(self, conn, close=False):
+        pass
+
+
+def agent_checks(conn, ids):
+    """Gọi thẳng tool run_sql của chat agent (không gọi LLM) dưới danh tính user/coach/admin thật."""
+    from student_assitant.config import Settings
+    from student_assitant.database.database import Database
+    from student_assitant.tools.sql_tools import EMPTY, NO_ACCESS, get_sql_tool
+
+    total_users = scalar(conn.cursor(), "select count(*) from users")
+    s = ids["stranger"]
+    blocked_select = "Chỉ cho phép câu lệnh SELECT."
+    cases = [
+        ("user", "email người khác", f"SELECT email FROM users WHERE id = '{s}'", EMPTY),
+        ("user", "password_hash qua to_json", "SELECT to_json(u) FROM users u", NO_ACCESS),
+        ("user", "hồ sơ của mình", f"SELECT email FROM users WHERE id = '{ids['user']}'", 1),
+        ("user", "UPDATE hàng người khác", f"UPDATE users SET full_name = 'x' WHERE id = '{s}'", blocked_select),
+        ("user", "query_to_xml lách kiểm tra", "SELECT query_to_xml('select 1', true, true, '')",
+         "Không cho phép hàm: query_to_xml"),
+        ("coach", "email người ngoài lớp", f"SELECT email FROM users WHERE id = '{s}'", EMPTY),
+        ("coach", "password_hash qua to_json", "SELECT to_json(u) FROM users u", NO_ACCESS),
+        ("coach", "hồ sơ của mình", f"SELECT email FROM users WHERE id = '{ids['coach']}'", 1),
+        ("coach", "UPDATE hàng người khác", f"UPDATE users SET full_name = 'x' WHERE id = '{s}'", blocked_select),
+        ("admin", "password_hash", "SELECT password_hash FROM users", NO_ACCESS),
+        ("admin", "hồ sơ của mình", f"SELECT email FROM users WHERE id = '{ids['admin']}'", 1),
+        ("admin", "đọc toàn bộ users", "SELECT count(*) FROM users", [(total_users,)]),
+        ("admin", "UPDATE người khác (matrix cho phép)", f"UPDATE users SET full_name = 'x' WHERE id = '{s}'",
+         [(1,)]),
+        ("admin", "UPDATE password_hash", f"UPDATE users SET password_hash = 'x' WHERE id = '{s}'", NO_ACCESS),
+        ("admin", "RESET ROLE để thoát RLS", "RESET ROLE; SELECT password_hash FROM users",
+         "Chỉ cho phép SELECT, INSERT, UPDATE, DELETE."),
+    ]
+    settings = Settings.from_env().db
+    for who, label, script, expect in cases:
+        db = Database(settings, user_id=ids[who], is_admin=(who == "admin"))
+        db._pool = OnePool(conn)
+        run_sql = {t.name: t for t in get_sql_tool(db)}["run_sql"]
+        got = run_sql.invoke({"script": script})
+        if isinstance(expect, int):
+            ok, shown = isinstance(got, list) and len(got) == expect, got if isinstance(got, str) else f"{len(got)} dòng"
+        else:
+            ok, shown = got == expect, got
+        results.append((f"agent:{who}", label, str(expect)[:28], str(shown)[:40], ok))
+
+
 def global_checks(cur):
     cur.execute("select tablename from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public'")
     pub = {r[0] for r in cur.fetchall()}
@@ -291,7 +366,7 @@ def print_table():
     return failed
 
 
-def main(extra_checks=()):
+def main():
     conn = psycopg2.connect(**DB_CONFIG)
     try:
         cur = conn.cursor()
@@ -300,8 +375,7 @@ def main(extra_checks=()):
         matrix_checks(cur, ids)
         admin_reset_check(cur, ids)
         global_checks(cur)
-        for extra in extra_checks:
-            extra(conn, cur, ids, results)
+        agent_checks(conn, ids)
     finally:
         conn.rollback()  # luôn hoàn tác: migration, dữ liệu mẫu, mọi thao tác ghi
         conn.close()

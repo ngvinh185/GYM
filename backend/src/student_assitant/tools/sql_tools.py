@@ -6,6 +6,18 @@ from student_assitant.database.database import (
     Database, SQLNotAllowedError, TableInfo, TableNotFoundError,
 )
 from typing import Any
+
+# Lỗi 42501: RLS, quyền cột hoặc trigger của Supabase chặn. Không đưa lỗi thô cho model.
+NO_ACCESS = (
+    "Không có quyền: tài khoản hiện tại không được xem hoặc sửa dữ liệu này. "
+    "Hãy báo người dùng là dữ liệu không truy cập được; không bịa dữ liệu."
+)
+EMPTY = (
+    "Không có dòng nào: không có dữ liệu, hoặc tài khoản hiện tại không được xem dữ liệu này. "
+    "Không bịa dữ liệu."
+)
+
+
 def format_table_info(info: TableInfo) -> str:
   """Định dạng schema một bảng. Dòng mẫu chỉ có khi ``info.sample_rows`` không phải None."""
   col_info = ", ".join(f"{name} ({dtype})" for name, dtype in info.columns)
@@ -43,11 +55,14 @@ def get_sql_tool(db: Database) -> list[BaseTool]:
   def run_sql(script: str) -> Any:
       """Chạy một câu SQL và trả về các dòng kết quả."""
       try:
-          return db.run(script)
+          rows = db.run(script)
       except SQLNotAllowedError as e:
           return str(e)  # giữ nguyên "Chỉ cho phép..." để agent nhận ra bị chặn quyền
       except psycopg2.Error as e:
-          return f"Lỗi database: {(e.pgerror or str(e)).strip()}"
+          if e.pgcode == "42501":
+              return NO_ACCESS
+          return f"Lỗi database: {e.diag.message_primary or 'không xác định'}"
+      return rows or EMPTY
       
   return [get_list_table, get_schema_table, run_sql]
   
