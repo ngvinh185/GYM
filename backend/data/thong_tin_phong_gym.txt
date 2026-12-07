@@ -58,7 +58,18 @@ Hội viên đánh giá GYM VRS tuyệt vời, điểm trung bình 4.9/5, đặc
 ---
 
 ### KHÓA HỌC HIỆN CÓ: TỔNG QUAN
-GYM VRS hiện có 5 khóa học: Boxing Fitness - Võ Thuật & Thể Hình (3.000.000 đồng), Giảm Cân Thần Tốc 30 Ngày (2.500.000 đồng), HIIT Training - Đốt Mỡ Cực Mạnh (2.800.000 đồng), Tăng Cơ Bắp Chuyên Nghiệp (3.500.000 đồng), Yoga Và Flexibility (1.800.000 đồng).
+GYM VRS hiện có 6 khóa học: Boxing Fitness - Võ Thuật & Thể Hình (3.000.000 đồng), Giảm Cân Thần Tốc 30 Ngày (2.500.000 đồng), HIIT Training - Đốt Mỡ Cực Mạnh (2.800.000 đồng), Khóa Tập Thể Hình Cơ Bản (2.000.000 đồng), Tăng Cơ Bắp Chuyên Nghiệp (3.500.000 đồng), Yoga Và Flexibility (1.800.000 đồng).
+
+---
+
+### KHÓA HỌC: KHÓA TẬP THỂ HÌNH CƠ BẢN
+Khóa học tại GYM VRS: Khóa Tập Thể Hình Cơ Bản
+Cấp độ: Mới bắt đầu
+Thời lượng: 8 tuần
+Học phí: 2.000.000 đồng
+Lịch học: Thứ 2, 4, 6 lúc 18:00 - 19:30
+Mô tả: Khóa nền tảng cho người mới tập gym, giúp tăng cường sức khỏe, xây dựng cơ bắp và cải thiện vóc dáng.
+Yêu cầu: không có bệnh lý nghiêm trọng, cam kết tập luyện đều đặn.
 
 ---
 
@@ -100,7 +111,7 @@ Mô tả: Lộ trình tập luyện tăng cơ chuyên nghiệp với các bài t
 
 ### KHÓA HỌC: YOGA VÀ FLEXIBILITY
 Khóa học tại GYM VRS: Yoga Và Flexibility
-Cấp độ: Nâng cao
+Cấp độ: Mọi cấp độ
 Thời lượng: 6 tuần
 Học phí: 1.800.000 đồng
 Mô tả: Khóa học Yoga kết hợp stretching giúp tăng cường sự linh hoạt, giảm stress và cải thiện tư thế.
