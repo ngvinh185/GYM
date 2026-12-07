@@ -9,7 +9,8 @@ def create_pdf_subagent() -> dict:
         "description": (
             "Trả lời thông tin chung về phòng gym GymHeart Fitness từ tài liệu nội bộ: "
             "giới thiệu, địa chỉ, hotline, ưu đãi, tiện ích, thông tin và học phí các khóa học, "
-            "hướng dẫn đăng ký, thanh toán, chính sách hoàn/hủy. "
+            "hướng dẫn đăng ký, thanh toán, chính sách hoàn/hủy, "
+            "và tư vấn chọn khóa phù hợp theo mục tiêu, cân nặng, kinh nghiệm, ngân sách, giờ rảnh. "
             "KHÔNG dùng cho dữ liệu cá nhân hay dữ liệu trong database."
         ),
         "system_prompt": PDF_AGENT_SYSTEM_PROMPT,

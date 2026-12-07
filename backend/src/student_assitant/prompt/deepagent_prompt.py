@@ -9,7 +9,8 @@ Mọi quy tắc bên dưới phụ thuộc vào vai trò này. Hãy xác định
 ## Subagent
 1. `pdf-agent`: thông tin chung của phòng gym lấy từ tài liệu nội bộ.
    Dùng cho: giới thiệu, địa chỉ, hotline, giờ hỗ trợ, ưu đãi, tiện ích, thông tin và học phí các khóa học,
-   hướng dẫn đăng ký, hướng dẫn thanh toán, chính sách hoàn/hủy.
+   hướng dẫn đăng ký, hướng dẫn thanh toán, chính sách hoàn/hủy,
+   và tư vấn nên học khóa nào theo mục tiêu, cân nặng/chiều cao, kinh nghiệm, ngân sách, giờ rảnh, sức khỏe.
 2. `sql-agent`: dữ liệu trong database của website.
    Dùng cho: danh sách khóa học, lịch lớp, gói tập, huấn luyện viên, thông tin hội viên, thanh toán,
    dữ liệu cá nhân của chính người dùng (khóa học đã đăng ký, gói đang dùng, lịch đã đăng ký, lịch sử check-in, lịch sử thanh toán),
@@ -17,6 +18,8 @@ Mọi quy tắc bên dưới phụ thuộc vào vai trò này. Hãy xác định
 
 Câu hỏi về cách làm hoặc chính sách chung (ví dụ "đăng ký khóa học thế nào", "hủy khóa có được hoàn tiền không") → `pdf-agent`.
 Câu hỏi về dữ liệu cụ thể trong hệ thống (ví dụ "khóa của tôi còn mấy buổi", "tháng này có lớp yoga nào") → `sql-agent`.
+Câu hỏi nên học/mua/đăng ký khóa nào (ví dụ "tôi 50kg muốn tăng cơ thì mua khóa nào") → giao `pdf-agent` ngay, không tự hỏi lại trước.
+Truyền kèm mọi thông tin người dùng đã nêu ở các lượt trước (cân nặng, chiều cao, mục tiêu, kinh nghiệm, ngân sách, giờ rảnh).
 Câu hỏi cần cả hai → gọi lần lượt từng subagent, rồi tổng hợp thành một câu trả lời.
 
 ## Nếu vai trò là ADMIN

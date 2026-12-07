@@ -11,30 +11,30 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 # Gốc project (thư mục "copy"), tính từ vị trí file này
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DATA_PATH = PROJECT_ROOT / "data" / "thong_tin_phong_gym.txt"
+# Hỏi đáp tư vấn chọn khóa (mục tiêu, cân nặng, kinh nghiệm, ngân sách, giờ rảnh)
+FAQ_PATH = PROJECT_ROOT / "data" / "faq_tu_van_khoa_hoc.txt"
 
 # Dòng ngăn cách giữa các mục trong file txt
 SECTION_SEPARATOR = "\n---\n"
 
-lru_cache(maxsize=1)
-def _data_path() -> Path:
-    # Có thể ghi đè bằng DATA_PATH trong .env, không có thì dùng đường dẫn mặc định
-    return Path(os.environ.get("DATA_PATH") or DEFAULT_DATA_PATH)
+
+def _data_paths() -> list[Path]:
+    # Có thể ghi đè file thông tin bằng DATA_PATH trong .env, không có thì dùng đường dẫn mặc định
+    return [Path(os.environ.get("DATA_PATH") or DEFAULT_DATA_PATH), FAQ_PATH]
 
 
-lru_cache(maxsize=1)
 def get_docs():
-    path = _data_path()
-    if not path.is_file():
-        raise FileNotFoundError(f"Không tìm thấy file dữ liệu: {path}")
-
-    text = path.read_text(encoding="utf-8")
-
-    # Tách theo từng mục (mỗi mục là 1 chunk tự đủ nghĩa)
-    sections = [s.strip() for s in text.split(SECTION_SEPARATOR) if s.strip()]
-    docs = [
-        Document(page_content=s, metadata={"source": path.name, "section": i})
-        for i, s in enumerate(sections)
-    ]
+    docs = []
+    for path in _data_paths():
+        if not path.is_file():
+            raise FileNotFoundError(f"Không tìm thấy file dữ liệu: {path}")
+        text = path.read_text(encoding="utf-8")
+        # Tách theo từng mục (mỗi mục là 1 chunk tự đủ nghĩa)
+        sections = [s.strip() for s in text.split(SECTION_SEPARATOR) if s.strip()]
+        docs += [
+            Document(page_content=s, metadata={"source": path.name, "section": i})
+            for i, s in enumerate(sections)
+        ]
 
     # Chỉ cắt thêm nếu một mục dài hơn chunk_size
     splitter = RecursiveCharacterTextSplitter(chunk_size=750, chunk_overlap=200)  # giữ nguyên dòng cũ của bạn
@@ -53,4 +53,4 @@ def _get_retriever():
         documents=get_docs(),
         embedding=_get_embeddings(),
     )
-    return vectorstore.as_retriever(search_type="similarity", search_kwargs={"k": 1})
+    return vectorstore.as_retriever(search_type="similarity", search_kwargs={"k": 3})  # 3: mục hỏi đáp tư vấn + chi tiết khóa liên quan
