@@ -523,6 +523,23 @@
             </p>
           </div>
 
+          <!-- Đơn xin làm HLV đang chờ duyệt (bảng coach_applications) -->
+          <section
+            aria-labelledby="coach-applications-title"
+            class="bg-white rounded-xl border border-pink-100 shadow-sm overflow-hidden mb-6"
+          >
+            <h2
+              id="coach-applications-title"
+              class="px-6 py-4 text-lg font-bold text-[#1c0d11] flex items-center gap-2 border-b border-pink-100"
+            >
+              <span class="material-symbols-outlined text-primary" aria-hidden="true">badge</span>
+              Đơn xin làm huấn luyện viên đang chờ duyệt
+            </h2>
+            <div id="coach-applications-list" class="overflow-x-auto" aria-live="polite">
+              <p class="px-6 py-6 text-sm text-[#9c495e]">Đang tải...</p>
+            </div>
+          </section>
+
           <!-- Search Box -->
           <div
             class="bg-white rounded-xl border border-pink-100 shadow-sm p-4 mb-6"
@@ -563,11 +580,6 @@
                       class="px-6 py-3 text-left text-xs font-bold text-[#1c0d11] uppercase"
                     >
                       Vai trò
-                    </th>
-                    <th
-                      class="px-6 py-3 text-left text-xs font-bold text-[#1c0d11] uppercase"
-                    >
-                      Yêu cầu
                     </th>
                     <th
                       class="px-6 py-3 text-left text-xs font-bold text-[#1c0d11] uppercase"
@@ -1097,6 +1109,7 @@
           loadCoaches(); // Preload coaches for add/edit modal
         } else if (section === "users") {
           loadUsers();
+          loadCoachApplications();
         } else if (section === "coaches") {
           loadCoachesGrid();
         } else if (section === "enrollments") {
@@ -2198,13 +2211,6 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                             }">${user.role.toUpperCase()}</span>
                         </td>
                         <td class="px-6 py-4">
-                            ${
-                              user.requested_role === "coach"
-                                ? '<span class="px-2 py-1 text-xs font-bold rounded-full bg-orange-100 text-orange-700">YÊU CẦU LÀM COACH</span>'
-                                : '<span class="text-xs text-gray-400">-</span>'
-                            }
-                        </td>
-                        <td class="px-6 py-4">
                             <span class="px-2 py-1 text-xs font-bold rounded-full ${
                               user.is_active
                                 ? "bg-green-100 text-green-700"
@@ -2212,27 +2218,19 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
                             }">${user.is_active ? "Active" : "Inactive"}</span>
                         </td>
                         <td class="px-6 py-4">
-                            ${
-                              user.requested_role === "coach" &&
-                              user.role !== "coach"
-                                ? `<div class="flex gap-2">
-                                   <button onclick="approveCoachRequest('${user.id}')" class="px-3 py-1 text-xs font-bold text-white bg-green-500 hover:bg-green-600 rounded-lg transition">Chấp nhận</button>
-                                   <button onclick="rejectCoachRequest('${user.id}')" class="px-3 py-1 text-xs font-bold text-white bg-red-500 hover:bg-red-600 rounded-lg transition">Từ chối</button>
-                                 </div>`
-                                : `<div class="flex gap-2">
-                                   <button onclick="showUserDetail('${user.id}')" class="px-3 py-1 text-xs font-bold text-blue-600 hover:bg-blue-50 rounded-lg transition">Chi tiết</button>
-                                   <button onclick="toggleUserStatus('${user.id}', ${!user.is_active})" class="px-3 py-1 text-xs font-bold ${user.is_active ? "text-orange-600 hover:bg-orange-50" : "text-green-600 hover:bg-green-50"} rounded-lg transition">
-                                     ${user.is_active ? "Vô hiệu hóa" : "Kích hoạt"}
-                                   </button>
-                                   ${user.role !== "admin" ? `<button onclick="deleteUser('${user.id}', '${user.full_name}')" class="px-3 py-1 text-xs font-bold text-red-600 hover:bg-red-50 rounded-lg transition">Xóa</button>` : ""}
-                                 </div>`
-                            }
+                            <div class="flex gap-2">
+                              <button onclick="showUserDetail('${user.id}')" class="px-3 py-1 text-xs font-bold text-blue-600 hover:bg-blue-50 rounded-lg transition">Chi tiết</button>
+                              <button onclick="toggleUserStatus('${user.id}', ${!user.is_active})" class="px-3 py-1 text-xs font-bold ${user.is_active ? "text-orange-600 hover:bg-orange-50" : "text-green-600 hover:bg-green-50"} rounded-lg transition">
+                                ${user.is_active ? "Vô hiệu hóa" : "Kích hoạt"}
+                              </button>
+                              ${user.role !== "admin" ? `<button onclick="deleteUser('${user.id}', '${user.full_name}')" class="px-3 py-1 text-xs font-bold text-red-600 hover:bg-red-50 rounded-lg transition">Xóa</button>` : ""}
+                            </div>
                         </td>
                     </tr>
                     `;
             })
             .join("") ||
-          '<tr><td colspan="6" class="px-6 py-8 text-center text-[#9c495e]">Chưa có người dùng nào</td></tr>';
+          '<tr><td colspan="5" class="px-6 py-8 text-center text-[#9c495e]">Chưa có người dùng nào</td></tr>';
       }
 
       function filterUsers() {
@@ -2421,93 +2419,142 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
         }
       }
 
+      // Huy hiệu ở menu "Người dùng": số đơn xin làm HLV đang chờ duyệt
       async function updateCoachRequestsBadge() {
-        try {
-          const { count, error } = await supabaseClient
-            .from("users")
-            .select("id", { count: "exact", head: true })
-            .eq("requested_role", "coach")
-            .neq("role", "coach");
-
-          if (error) {
-            // Nếu column requested_role chưa tồn tại, bỏ qua
-            if (error.message.includes("requested_role")) {
-              console.warn(
-                "Column requested_role chưa tồn tại. Chạy add_coach_requests.sql",
-              );
-              return;
-            }
-            console.error("Error counting coach requests:", error);
-            return;
-          }
-
-          const badge = document.getElementById("coach-requests-badge");
-          if (badge) {
-            if (count > 0) {
-              badge.textContent = count;
-              badge.classList.remove("hidden");
-            } else {
-              badge.classList.add("hidden");
-            }
-          }
-        } catch (error) {
-          console.error("Error:", error);
-        }
+        const { count, error } = await supabaseClient
+          .from("coach_applications")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "pending");
+        const badge = document.getElementById("coach-requests-badge");
+        if (error || !badge) return;
+        badge.textContent = count;
+        badge.setAttribute("aria-label", `${count} đơn xin làm HLV đang chờ duyệt`);
+        badge.classList.toggle("hidden", !count);
       }
 
-      async function approveCoachRequest(userId) {
-        if (!confirm("Bạn có chắc muốn chấp nhận yêu cầu làm Coach?")) return;
+      let coachApplicationsData = [];
 
-        try {
-          const { error } = await mustChange(
-            supabaseClient
-              .from("users")
-              .update({
-                role: "coach",
-                requested_role: null,
-              })
-              .eq("id", userId),
-          );
-
-          if (error) {
-            console.error("Error approving coach request:", error);
-            alert("Có lỗi xảy ra khi chấp nhận yêu cầu!");
-            return;
-          }
-
-          alert("Đã chấp nhận! Người dùng trở thành Coach.");
-          loadUsers();
-          loadCoaches(); // Refresh coach dropdown
-          updateCoachRequestsBadge(); // Update badge count
-        } catch (error) {
-          console.error("Error:", error);
-          alert("Có lỗi không mong muốn!");
+      async function loadCoachApplications() {
+        const box = document.getElementById("coach-applications-list");
+        const { data, error } = await supabaseClient
+          .from("coach_applications")
+          .select("id, user_id, cv_path, specialization, years_of_experience, certification, created_at, users!coach_applications_user_id_fkey(full_name, email)")
+          .eq("status", "pending")
+          .order("created_at", { ascending: true });
+        if (error) {
+          console.error("Error loading coach applications:", error);
+          box.innerHTML = `<p class="px-6 py-6 text-sm text-red-700" role="alert">Không tải được đơn xin làm HLV: ${escapeHtml(error.message)}</p>`;
+          return;
         }
+        coachApplicationsData = data || [];
+        updateCoachRequestsBadge();
+        if (!coachApplicationsData.length) {
+          box.innerHTML = '<p class="px-6 py-6 text-sm text-[#9c495e]">Không có đơn nào đang chờ duyệt.</p>';
+          return;
+        }
+        const e = escapeHtml;
+        const btn = "px-3 py-2 text-xs font-bold rounded-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1";
+        box.innerHTML = `
+          <table class="w-full">
+            <thead class="bg-pink-50">
+              <tr>
+                ${["Người nộp", "Chuyên môn", "Kinh nghiệm", "Chứng chỉ", "Ngày nộp", "CV", "Hành động"]
+                  .map((h) => `<th scope="col" class="px-6 py-3 text-left text-xs font-bold text-[#1c0d11] uppercase">${h}</th>`)
+                  .join("")}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-pink-100">
+              ${coachApplicationsData
+                .map((a) => {
+                  const name = e(a.users?.full_name || "Chưa có tên");
+                  return `
+              <tr>
+                <td class="px-6 py-4">
+                  <p class="font-semibold">${name}</p>
+                  <p class="text-sm text-[#9c495e]">${e(a.users?.email)}</p>
+                </td>
+                <td class="px-6 py-4 text-sm">${e(a.specialization)}</td>
+                <td class="px-6 py-4 text-sm">${e(a.years_of_experience)} năm</td>
+                <td class="px-6 py-4 text-sm">${e(a.certification || "Chưa cập nhật")}</td>
+                <td class="px-6 py-4 text-sm">${new Date(a.created_at).toLocaleDateString("vi-VN")}</td>
+                <td class="px-6 py-4 text-sm">
+                  ${
+                    a.cv_path
+                      ? `<button type="button" onclick="openCoachCv('${a.id}')" aria-label="Xem CV của ${name} (mở tab mới)" class="${btn} text-blue-700 hover:bg-blue-50 focus-visible:ring-blue-500 inline-flex items-center gap-1">
+                           <span class="material-symbols-outlined text-base" aria-hidden="true">description</span>Xem CV
+                         </button>`
+                      : '<span class="inline-flex items-center gap-1 text-[#9c495e]"><span class="material-symbols-outlined text-base" aria-hidden="true">block</span>Chưa nộp CV</span>'
+                  }
+                </td>
+                <td class="px-6 py-4">
+                  <div class="flex gap-2">
+                    <button type="button" onclick="approveCoachApplication('${a.id}')" aria-label="Duyệt đơn của ${name}" class="${btn} text-white bg-green-700 hover:bg-green-800 focus-visible:ring-green-600">Duyệt</button>
+                    <button type="button" onclick="rejectCoachApplication('${a.id}')" aria-label="Từ chối đơn của ${name}" class="${btn} text-red-700 border border-red-300 hover:bg-red-50 focus-visible:ring-red-500">Từ chối</button>
+                  </div>
+                </td>
+              </tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>`;
       }
 
-      async function rejectCoachRequest(userId) {
-        if (!confirm("Bạn có chắc muốn từ chối yêu cầu làm Coach?")) return;
+      function refreshAfterCoachReview() {
+        loadCoachApplications();
+        loadUsers();
+        loadCoaches(); // danh sách HLV trong form khóa học
+      }
 
+      async function openCoachCv(id) {
+        const app = coachApplicationsData.find((a) => a.id === id);
+        // Mở tab ngay trong cú click để trình duyệt không chặn popup, rồi chuyển tới link ký tạm
+        const tab = window.open("", "_blank");
         try {
-          const { error } = await mustChange(
-            supabaseClient
-              .from("users")
-              .update({
-                requested_role: null,
-              })
-              .eq("id", userId),
-          );
-
-          if (error) {
-            console.error("Error rejecting coach request:", error);
+          const url = await window.gymCoachApp.cvLink(supabaseClient, app?.cv_path);
+          if (!url) throw new Error("Đơn này chưa có CV.");
+          if (tab) {
+            tab.opener = null;
+            tab.location.href = url;
           } else {
-            alert("Đã từ chối yêu cầu!");
-            loadUsers();
-            updateCoachRequestsBadge(); // Update badge count
+            window.open(url, "_blank", "noopener");
           }
         } catch (error) {
-          console.error("Error:", error);
+          tab?.close();
+          alert("❌ Không mở được CV: " + error.message);
         }
+      }
+
+      async function approveCoachApplication(id) {
+        const app = coachApplicationsData.find((a) => a.id === id);
+        const name = app?.users?.full_name || "người này";
+        if (!confirm(`Duyệt đơn của ${name}? Tài khoản sẽ thành huấn luyện viên.`)) return;
+        try {
+          await window.gymCoachApp.approveApplication(supabaseClient, id);
+          alert(`Đã duyệt. ${name} đã thành huấn luyện viên (cần đăng nhập lại để vào trang HLV).`);
+        } catch (error) {
+          console.error("Error approving coach application:", error);
+          alert("❌ " + error.message);
+        }
+        refreshAfterCoachReview();
+      }
+
+      async function rejectCoachApplication(id) {
+        const app = coachApplicationsData.find((a) => a.id === id);
+        const name = app?.users?.full_name || "người này";
+        const reason = prompt(`Lý do từ chối đơn của ${name} (bắt buộc, người nộp sẽ thấy):`);
+        if (reason === null) return;
+        if (!reason.trim()) {
+          alert("Hãy nhập lý do từ chối.");
+          return;
+        }
+        try {
+          await window.gymCoachApp.rejectApplication(supabaseClient, id, reason.trim());
+          alert(`Đã từ chối đơn của ${name}.`);
+        } catch (error) {
+          console.error("Error rejecting coach application:", error);
+          alert("❌ " + error.message);
+        }
+        refreshAfterCoachReview();
       }
 
       async function deleteUser(userId, userName) {
@@ -3580,7 +3627,9 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
       import { watchTables } from "./js/realtime.mjs";
       import { loadCoachDetail } from "./js/coach-detail.mjs?v=20261207c";
       import * as gymPayment from "./js/payment.mjs?v=20261207";
+      import * as gymCoachApp from "./js/coach-application.mjs?v=20261207b";
       window.gymPayment = gymPayment;
+      window.gymCoachApp = gymCoachApp;
 
       // Hồ sơ đầy đủ + khóa học đang dạy của một HLV, mở trong khung modal chi tiết người dùng.
       window.showCoachDetail = async (coachId) => {
@@ -3669,7 +3718,7 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
       };
 
       if (window.supabaseClient) {
-        watchTables(window.supabaseClient, ["courses", "schedules", "class_enrollments"], () => {
+        watchTables(window.supabaseClient, ["courses", "schedules", "class_enrollments", "coach_applications"], () => {
           loadDashboardData();
           const open = document.querySelector(".section-content:not(.hidden)")?.id.slice("section-".length);
           if (open && open !== "dashboard") showSection(open);
