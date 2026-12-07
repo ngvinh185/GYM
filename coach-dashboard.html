@@ -1233,14 +1233,13 @@ html body header nav a.nav-link.nav-link-active,html body header nav a.nav-link.
           // Get my courses
           const { data: myCourses } = await supabaseClient
             .from("courses")
-            .select("*, class_enrollments(count)")
+            .select("*")
             .eq("coach_id", currentUser.id);
 
+          // current_students = số lượt đăng ký active (trigger trong DB đếm), khớp danh sách "Học viên".
+          // Lượt "pending" chưa được admin duyệt nên chưa tính là học viên.
           document.getElementById("stat-my-students").textContent =
-            myCourses?.reduce(
-              (sum, c) => sum + (c.class_enrollments?.[0]?.count || 0),
-              0,
-            ) || 0;
+            myCourses?.reduce((sum, c) => sum + (c.current_students || 0), 0) || 0;
 
           // Get schedules
           const { data: schedules } = await supabaseClient
