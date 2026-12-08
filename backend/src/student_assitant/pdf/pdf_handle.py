@@ -41,7 +41,7 @@ def get_docs():
     return splitter.split_documents(docs)
 
 EMBEDDING_MODEL_NAME = "text-embedding-3-small"
-lru_cache(maxsize=1)
+@lru_cache(maxsize=1)
 def _get_embeddings():
     # API key lấy từ biến môi trường OPENAI_API_KEY (file .env)
     return OpenAIEmbeddings(model=EMBEDDING_MODEL_NAME)
